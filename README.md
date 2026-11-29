@@ -24,3 +24,4 @@ Cada entrega se revisa desde el enlace de su propia rama.
 | 10 | Búsqueda híbrida y reranking | [session-10/pre-work](https://github.com/agustinhernandoromero/lidr-ai-engineer/tree/session-10/pre-work) | Entregada |
 | 11 | Generación - calidad - evaluación con RAGAS | [session-11/pre-work](https://github.com/agustinhernandoromero/lidr-ai-engineer/tree/session-11/pre-work) | Entregada |
 | 12 | Introducción a agentes de IA | [session-12/pre-work](https://github.com/agustinhernandoromero/lidr-ai-engineer/tree/session-12/pre-work) | Entregada |
+| 13 | Orquestación de agentes | [session-13/pre-work](https://github.com/agustinhernandoromero/lidr-ai-engineer/tree/session-13/pre-work) | Entregada |
