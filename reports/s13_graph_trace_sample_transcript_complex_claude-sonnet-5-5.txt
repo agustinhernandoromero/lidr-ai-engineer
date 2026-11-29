@@ -1,0 +1,114 @@
+S13 ESTIMATION GRAPH TRACE  on sample_transcript_complex.txt
+model=claude-sonnet-5-5  service=ai-service  spans=83  exported by Logfire (OpenTelemetry, send_to_logfire=False) to this file
+
+RESULT
+  estimation_id=bc0ac92ac2ff43468c1e356087a1e9b6  status=needs_review  prompt=graph-v1
+  requirements: 24   components: 4
+    - Business Backend and API [backend]  query: Logistics business backend built from scratch with order management, route assignment, shipment tracking, tariff calculation and a REST API for other components
+    - SAP ERP Integration [integration]  query: SAP ERP integration with middleware layer that syncs invoicing, customers and item master data through IDoc mapping with retries
+    - Driver Mobile App [mobile]  query: Cross-platform Android and iOS delivery driver app with daily route sheet, proof of delivery by signature and photo, and offline mode with sync
+    - Analytics Dashboard [frontend]  query: Web analytics dashboard with logistics KPIs, trends, filters by zone and customer, and anomaly alerts
+  estimate: 310.5 h = 15,525 EUR (median of references within distance 0.36 + 15 % contingency, 50 EUR/h)
+    Business Backend and API: 207.0 h = 10,350 EUR (5 references: BUD-2024-007::ROUTE-002, BUD-2024-006::ORDER-002, BUD-2024-014::AGV-002, BUD-2024-014::YARD-003, BUD-2024-014::WMS-001)
+    SAP ERP Integration: 103.5 h = 5,175 EUR (2 references: BUD-2024-008::RESALE-003, BUD-2024-007::INV-003)
+    Driver Mobile App: 0.0 h = 0 EUR (0 references: -)  UNBUDGETED
+    Analytics Dashboard: 0.0 h = 0 EUR (0 references: -)  UNBUDGETED
+  review: Needs review before it is sent: no comparable historical budget for: Driver Mobile App, Analytics Dashboard.
+  usage: 2 LLM calls, 2966 input + 843 output tokens, 0.014362 $
+  persisted: GET /api/v1/estimate/graph/bc0ac92ac2ff43468c1e356087a1e9b6 from the Postgres checkpointer returned the same result: True (pending_nodes=[])
+
+PER NODE
+  node                              ms   % run    LLM in/out   SQL  HTTP
+  extract_requirements          5247.9    50.7      1679/556     0     0
+  classify_components           3292.7    31.8      1287/287     0     0
+  search_budgets                1569.7    15.2             -    15     4
+  generate_estimate                1.6     0.0             -     0     0
+  validate_and_consolidate         0.8     0.0             -     0     0
+  flag_for_review                  0.6     0.0             -     0     0
+  checkpointer (between nodes)      30.6                     -    22     0
+  graph run (total)            10343.6   100.0
+
+SPAN TREE (HTTP request -> graph run -> nodes -> model calls, SQL, HTTP; · = log record)
+  POST /api/v1/estimate/graph  [200]                                                         11770.4 ms
+    SQL CREATE SCHEMA IF NOT EXISTS langgraph                                                    8.9 ms
+    SQL CREATE TABLE IF NOT EXISTS checkpoint_migrations ( v INTEGER PRIMARY KEY                29.0 ms
+    SQL SELECT v FROM checkpoint_migrations ORDER BY v DESC LIMIT 1                              6.5 ms
+    SQL CREATE TABLE IF NOT EXISTS checkpoint_migrations ( v INTEGER PRIMARY KEY                 1.1 ms
+    SQL INSERT INTO checkpoint_migrations (v) VALUES (%s)                                        3.3 ms
+    SQL CREATE TABLE IF NOT EXISTS checkpoints ( thread_id TEXT NOT NULL, checkp                13.2 ms
+    SQL INSERT INTO checkpoint_migrations (v) VALUES (%s)                                        1.7 ms
+    SQL CREATE TABLE IF NOT EXISTS checkpoint_blobs ( thread_id TEXT NOT NULL, c                 9.6 ms
+    SQL INSERT INTO checkpoint_migrations (v) VALUES (%s)                                        1.5 ms
+    SQL CREATE TABLE IF NOT EXISTS checkpoint_writes ( thread_id TEXT NOT NULL,                 10.3 ms
+    SQL INSERT INTO checkpoint_migrations (v) VALUES (%s)                                        1.9 ms
+    SQL ALTER TABLE checkpoint_blobs ALTER COLUMN blob DROP not null;                            2.6 ms
+    SQL INSERT INTO checkpoint_migrations (v) VALUES (%s)                                        1.8 ms
+    SQL SELECT 1;                                                                                1.1 ms
+    SQL INSERT INTO checkpoint_migrations (v) VALUES (%s)                                        1.9 ms
+    SQL CREATE INDEX CONCURRENTLY IF NOT EXISTS checkpoints_thread_id_idx ON che                 7.9 ms
+    SQL INSERT INTO checkpoint_migrations (v) VALUES (%s)                                        2.5 ms
+    SQL CREATE INDEX CONCURRENTLY IF NOT EXISTS checkpoint_blobs_thread_id_idx O                10.0 ms
+    SQL INSERT INTO checkpoint_migrations (v) VALUES (%s)                                        2.5 ms
+    SQL CREATE INDEX CONCURRENTLY IF NOT EXISTS checkpoint_writes_thread_id_idx                  7.6 ms
+    SQL INSERT INTO checkpoint_migrations (v) VALUES (%s)                                        1.8 ms
+    SQL ALTER TABLE checkpoint_writes ADD COLUMN IF NOT EXISTS task_path TEXT NO                 3.5 ms
+    SQL INSERT INTO checkpoint_migrations (v) VALUES (%s)                                        2.9 ms
+    graph run bc0ac92ac2ff43468c1e356087a1e9b6  status=needs_review llm_cost_usd=0.014362    10343.6 ms
+      SQL select thread_id, checkpoint, checkpoint_ns, checkpoint_id, parent_check              13.6 ms
+      node: extract_requirements                                                              5247.9 ms
+        Message with 'claude-sonnet-5-5'  in=1679 out=556                                     5242.4 ms
+        · requirements extracted  count=24
+      SQL INSERT INTO checkpoint_blobs (thread_id, checkpoint_ns, channel, version               2.3 ms
+      SQL INSERT INTO checkpoint_writes (thread_id, checkpoint_ns, checkpoint_id,                0.5 ms
+      SQL INSERT INTO checkpoints (thread_id, checkpoint_ns, checkpoint_id, parent               0.8 ms
+      SQL INSERT INTO checkpoints (thread_id, checkpoint_ns, checkpoint_id, parent               0.4 ms
+      node: classify_components                                                               3292.7 ms
+        Message with 'claude-sonnet-5-5'  in=1287 out=287                                     3289.3 ms
+        · components classified  names=["Business Backend and API","SAP ERP Integration","Driver Mobile App","Analytics Dashboard"]
+      SQL INSERT INTO checkpoint_blobs (thread_id, checkpoint_ns, channel, version               0.4 ms
+      SQL INSERT INTO checkpoints (thread_id, checkpoint_ns, checkpoint_id, parent               0.5 ms
+      SQL INSERT INTO checkpoint_writes (thread_id, checkpoint_ns, checkpoint_id,                0.3 ms
+      node: search_budgets                                                                    1569.7 ms
+        HTTP POST https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding     302.4 ms
+        SQL BEGIN;                                                                               2.2 ms
+        SQL select pg_catalog.version()                                                          3.2 ms
+        SQL select current_schema()                                                              1.2 ms
+        SQL show transaction isolation level                                                     0.9 ms
+        SQL show standard_conforming_strings                                                     0.8 ms
+        SQL ROLLBACK;                                                                            1.0 ms
+        SQL BEGIN;                                                                               1.0 ms
+        SQL SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content,            61.6 ms
+        SQL SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content,            16.0 ms
+        HTTP POST https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding     266.6 ms
+        SQL SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content,            46.3 ms
+        SQL SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content,             1.8 ms
+        HTTP POST https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding     293.8 ms
+        SQL SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content,            45.7 ms
+        SQL SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content,             4.2 ms
+        HTTP POST https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding     257.0 ms
+        SQL SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content,            51.0 ms
+        SQL SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content,             3.7 ms
+        · budget search done  components=4 matches=20
+      SQL INSERT INTO checkpoint_blobs (thread_id, checkpoint_ns, channel, version               2.6 ms
+      SQL INSERT INTO checkpoint_writes (thread_id, checkpoint_ns, checkpoint_id,                1.0 ms
+      SQL INSERT INTO checkpoints (thread_id, checkpoint_ns, checkpoint_id, parent               0.6 ms
+      node: generate_estimate                                                                    1.6 ms
+        · estimate generated  summary=total=310.5h (15,525 EUR) across 4 components; unbudgeted: Driver Mobile App, Analytics Dashboard
+      SQL INSERT INTO checkpoint_blobs (thread_id, checkpoint_ns, channel, version               1.8 ms
+      SQL INSERT INTO checkpoints (thread_id, checkpoint_ns, checkpoint_id, parent               1.6 ms
+      SQL INSERT INTO checkpoint_writes (thread_id, checkpoint_ns, checkpoint_id,                0.6 ms
+      SQL INSERT INTO checkpoint_writes (thread_id, checkpoint_ns, checkpoint_id,                0.4 ms
+      node: validate_and_consolidate                                                             0.8 ms
+        · estimate validated  status=needs_review reasons=["no comparable historical budget for: Driver Mobile App, Analytics Dashboard"]
+      node: flag_for_review                                                                      0.6 ms
+        · estimate flagged for review  reasons=1
+      SQL INSERT INTO checkpoint_writes (thread_id, checkpoint_ns, checkpoint_id,                0.5 ms
+      SQL INSERT INTO checkpoint_writes (thread_id, checkpoint_ns, checkpoint_id,                0.9 ms
+      SQL INSERT INTO checkpoint_blobs (thread_id, checkpoint_ns, channel, version               0.4 ms
+      SQL INSERT INTO checkpoints (thread_id, checkpoint_ns, checkpoint_id, parent               0.4 ms
+      SQL INSERT INTO checkpoint_blobs (thread_id, checkpoint_ns, channel, version               0.3 ms
+      SQL INSERT INTO checkpoints (thread_id, checkpoint_ns, checkpoint_id, parent               0.3 ms
+      SQL INSERT INTO checkpoints (thread_id, checkpoint_ns, checkpoint_id, parent               0.4 ms
+    SQL ROLLBACK;                                                                                1.1 ms
+  GET /api/v1/estimate/graph/bc0ac92ac2ff43468c1e356087a1e9b6  [200]                             6.2 ms
+    SQL select thread_id, checkpoint, checkpoint_ns, checkpoint_id, parent_check                 3.5 ms

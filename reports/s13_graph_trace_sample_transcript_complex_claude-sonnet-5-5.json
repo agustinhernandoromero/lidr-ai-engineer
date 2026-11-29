@@ -1,0 +1,1709 @@
+{
+  "result": {
+    "estimation_id": "bc0ac92ac2ff43468c1e356087a1e9b6",
+    "status": "needs_review",
+    "estimate": {
+      "components": [
+        {
+          "name": "Business Backend and API",
+          "reference_count": 5,
+          "reference_median_hours": 180.0,
+          "estimated_hours": 207.0,
+          "estimated_eur": 10350,
+          "unbudgeted": false,
+          "references": [
+            "BUD-2024-007::ROUTE-002",
+            "BUD-2024-006::ORDER-002",
+            "BUD-2024-014::AGV-002",
+            "BUD-2024-014::YARD-003",
+            "BUD-2024-014::WMS-001"
+          ]
+        },
+        {
+          "name": "SAP ERP Integration",
+          "reference_count": 2,
+          "reference_median_hours": 90.0,
+          "estimated_hours": 103.5,
+          "estimated_eur": 5175,
+          "unbudgeted": false,
+          "references": [
+            "BUD-2024-008::RESALE-003",
+            "BUD-2024-007::INV-003"
+          ]
+        },
+        {
+          "name": "Driver Mobile App",
+          "reference_count": 0,
+          "reference_median_hours": 0.0,
+          "estimated_hours": 0.0,
+          "estimated_eur": 0,
+          "unbudgeted": true,
+          "references": []
+        },
+        {
+          "name": "Analytics Dashboard",
+          "reference_count": 0,
+          "reference_median_hours": 0.0,
+          "estimated_hours": 0.0,
+          "estimated_eur": 0,
+          "unbudgeted": true,
+          "references": []
+        }
+      ],
+      "total_hours": 310.5,
+      "hourly_rate_eur": 50,
+      "total_eur": 15525,
+      "contingency_factor": 0.15,
+      "summary": "total=310.5h (15,525 EUR) across 4 components; unbudgeted: Driver Mobile App, Analytics Dashboard",
+      "match_distance_max": 0.36
+    },
+    "review_reasons": [
+      "no comparable historical budget for: Driver Mobile App, Analytics Dashboard"
+    ],
+    "review_note": "Needs review before it is sent: no comparable historical budget for: Driver Mobile App, Analytics Dashboard.",
+    "requirements": [
+      "The platform RUTA must unify the client's current systems, which are spread across four different places, into one platform.",
+      "The business backend must manage orders.",
+      "The business backend must handle route assignment.",
+      "The business backend must provide shipment tracking.",
+      "The business backend must calculate tariffs.",
+      "The backend must expose an API for all other components.",
+      "The backend must be built from scratch, replacing the current manual and spreadsheet-based process.",
+      "The platform must integrate with the client's SAP ERP.",
+      "The SAP integration must synchronize invoicing, customers and the item master data.",
+      "The SAP integration must map IDocs, include a middleware layer and handle retries.",
+      "A mobile app for delivery drivers must be provided for both Android and iOS.",
+      "The mobile app must show drivers their daily route sheet.",
+      "The mobile app must let drivers confirm deliveries with signature and photo.",
+      "The mobile app must work offline and synchronize when connectivity returns.",
+      "The mobile app must be very simple to use because drivers are not technical users.",
+      "An analytics dashboard must show KPIs for on-time deliveries, cost per route and incidents.",
+      "The analytics dashboard must show trends and allow filtering by zone and by customer.",
+      "The analytics dashboard should ideally send alerts when metrics deviate from normal.",
+      "The backend and the SAP integration are the first priority, while the mobile app and analytics can follow later.",
+      "All four components must be included in the scope of the estimation.",
+      "The internal team works with Python and React for the front end, so the technology should suit these skills.",
+      "The mobile app may be native or hybrid, whichever is best.",
+      "The database technology is open and to be proposed by the consultant.",
+      "The estimate must give effort per component and a total, using historical rates from similar projects."
+    ],
+    "components": [
+      {
+        "name": "Business Backend and API",
+        "category": "backend",
+        "search_query": "Logistics business backend built from scratch with order management, route assignment, shipment tracking, tariff calculation and a REST API for other components"
+      },
+      {
+        "name": "SAP ERP Integration",
+        "category": "integration",
+        "search_query": "SAP ERP integration with middleware layer that syncs invoicing, customers and item master data through IDoc mapping with retries"
+      },
+      {
+        "name": "Driver Mobile App",
+        "category": "mobile",
+        "search_query": "Cross-platform Android and iOS delivery driver app with daily route sheet, proof of delivery by signature and photo, and offline mode with sync"
+      },
+      {
+        "name": "Analytics Dashboard",
+        "category": "frontend",
+        "search_query": "Web analytics dashboard with logistics KPIs, trends, filters by zone and customer, and anomaly alerts"
+      }
+    ],
+    "errors": [],
+    "llm_calls": [
+      {
+        "node": "extract_requirements",
+        "model": "claude-sonnet-5-5",
+        "input_tokens": 1679,
+        "output_tokens": 556,
+        "cost_usd": 0.008918
+      },
+      {
+        "node": "classify_components",
+        "model": "claude-sonnet-5-5",
+        "input_tokens": 1287,
+        "output_tokens": 287,
+        "cost_usd": 0.005444
+      }
+    ],
+    "usage": {
+      "llm_calls": 2,
+      "input_tokens": 2966,
+      "output_tokens": 843,
+      "cost_usd": 0.014362
+    },
+    "prompt_version": "graph-v1",
+    "pending_nodes": []
+  },
+  "read_back_equal": true,
+  "spans": [
+    {
+      "name": "POST /api/v1/estimate/graph",
+      "label": "POST /api/v1/estimate/graph",
+      "span_id": "c9c8fc25ed1a812c",
+      "parent_id": null,
+      "start": "2026-11-29T18:36:01.624585+00:00",
+      "duration_ms": 11770.436,
+      "attributes": {
+        "logfire.span_type": "span",
+        "logfire.msg": "POST /api/v1/estimate/graph",
+        "http.scheme": "http",
+        "http.host": "ai-service:None",
+        "http.flavor": "1.1",
+        "http.target": "/api/v1/estimate/graph",
+        "http.url": "http://ai-service/api/v1/estimate/graph",
+        "http.method": "POST",
+        "http.server_name": "ai-service",
+        "http.user_agent": "python-httpx/0.28.1",
+        "net.peer.ip": "127.0.0.1",
+        "net.peer.port": 123,
+        "http.route": "/api/v1/estimate/graph",
+        "fastapi.route.name": "estimate_with_graph",
+        "fastapi.route.operation_id": "null",
+        "fastapi.arguments.start_timestamp": "2026-11-29T18:36:01.652082Z",
+        "fastapi.arguments.end_timestamp": "2026-11-29T18:36:02.407813Z",
+        "fastapi.arguments.values": "{\"payload\":{\"transcript\":\"Reunión de descubrimiento — Proyecto \\\"Plataforma logística RUTA\\\"\\nCliente: Álvaro Sáenz (Director de Operaciones) y Nuria Prieto (IT Manager), TransPeninsular Logística\\nConsultor: equipo de estimación\\nFecha: reunión inicial\\n\\n[00:00:08] Consultor: Gracias por venir. Contadnos la foto completa y luego bajamos al detalle.\\n\\n[00:00:20] Álvaro: Somos una empresa de logística y transporte. Queremos una plataforma nueva,\\nRUTA, que unifique lo que hoy tenemos en cuatro sitios distintos. Es un proyecto grande, os aviso.\\nHay varias piezas que no tienen nada que ver entre sí.\\n\\n[00:00:52] Consultor: Perfecto, vamos pieza a pieza. Empecemos por el corazón.\\n\\n[00:01:00] Álvaro: La primera pieza es el backend de negocio: gestión de pedidos, asignación de\\nrutas, seguimiento de envíos y el cálculo de tarifas. Es el núcleo. Tiene que exponer una API para\\ntodo lo demás. Hoy esto lo llevamos medio a mano y en hojas de cálculo, así que es de cero.\\n\\n[00:02:15] Nuria: Y ojo, tiene que integrarse con nuestro ERP. Usamos SAP. Necesitamos una\\nintegración con SAP para sincronizar facturación, clientes y el maestro de artículos. Eso es un\\nmundo aparte: hay que mapear IDocs, montar la capa de middleware y gestionar reintentos. No lo\\nsubestiméis, que ya nos hemos quemado antes con integraciones de SAP.\\n\\n[00:03:40] Consultor: Anotado, integración con ERP SAP como componente propio. ¿Qué más?\\n\\n[00:03:48] Álvaro: La tercera pieza es una app móvil para los repartidores. Android e iOS. Tienen\\nque ver su hoja de ruta del día, confirmar entregas con firma y foto, y funcionar sin cobertura —\\nmodo offline con sincronización cuando vuelve la conexión. Los repartidores no son técnicos, así\\nque tiene que ser muy simple.\\n\\n[00:05:10] Nuria: Y la cuarta, que para dirección es la que más ilusión hace: un panel de\\nanalítica. Cuadros de mando con KPIs de entregas a tiempo, costes por ruta, incidencias. Dirección\\nquiere ver tendencias y poder filtrar por zona y por cliente. Idealmente con alertas cuando algo se\\nsale de lo normal.\\n\\n[00:06:30] Consultor: O sea, cuatro componentes bien diferenciados: backend de negocio con API,\\nintegración con SAP, app móvil para repartidores con modo offline, y un panel de analítica con\\ncuadros de mando. ¿Prioridad o van a la vez?\\n\\n[00:06:55] Álvaro: El backend y la integración con SAP son lo primero, sin eso no hay nada. La app\\ny la analítica pueden ir un poco después, pero las queremos todas en el alcance de la estimación.\\n\\n[00:07:30] Nuria: Sobre tecnología: no os casamos con nada, pero el equipo interno se maneja con\\nPython y con React para el front. La app móvil nos da igual si es nativa o híbrida, lo que salga\\nmejor. La base de datos que propongáis.\\n\\n[00:08:15] Consultor: Clarísimo. Os preparamos una estimación de esfuerzo por componente y un total,\\ncon las tarifas históricas de proyectos parecidos que tengamos.\\n\\n[00:08:28] Álvaro: Eso es justo lo que necesito para llevarlo a comité. Gracias.\\n\"}}",
+        "fastapi.arguments.errors": "[]",
+        "logfire.json_schema": "{\"type\":\"object\",\"properties\":{\"fastapi.route.name\":{},\"fastapi.route.operation_id\":{\"type\":\"null\"},\"fastapi.arguments.values\":{\"type\":\"object\",\"properties\":{\"payload\":{\"type\":\"object\",\"title\":\"AgentRequest\",\"x-python-datatype\":\"PydanticModel\"}}},\"fastapi.arguments.errors\":{\"type\":\"array\"}}}",
+        "fastapi.endpoint_function.start_timestamp": "2026-11-29T18:36:03.043217Z",
+        "fastapi.endpoint_function.end_timestamp": "2026-11-29T18:36:13.394348Z",
+        "http.status_code": 200
+      }
+    },
+    {
+      "name": "CREATE",
+      "label": "SQL CREATE SCHEMA IF NOT EXISTS langgraph",
+      "span_id": "59b47ff7fc33c946",
+      "parent_id": "c9c8fc25ed1a812c",
+      "start": "2026-11-29T18:36:01.733482+00:00",
+      "duration_ms": 8.948,
+      "attributes": {
+        "logfire.span_type": "span",
+        "logfire.msg": "CREATE SCHEMA IF NOT EXISTS langgraph",
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.statement": "CREATE SCHEMA IF NOT EXISTS langgraph",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432
+      }
+    },
+    {
+      "name": "CREATE",
+      "label": "SQL CREATE TABLE IF NOT EXISTS checkpoint_migrations ( v INTEGER PRIMARY KEY",
+      "span_id": "4d1c9fba3877f67e",
+      "parent_id": "c9c8fc25ed1a812c",
+      "start": "2026-11-29T18:36:01.742879+00:00",
+      "duration_ms": 29.035,
+      "attributes": {
+        "logfire.span_type": "span",
+        "logfire.msg": "CREATE TABLE IF NOT EXISTS checkpoint_migrations (\n    v INTEGER PRIMARY KEY\n);",
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.statement": "CREATE TABLE IF NOT EXISTS checkpoint_migrations (\n    v INTEGER PRIMARY KEY\n);",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432
+      }
+    },
+    {
+      "name": "SELECT",
+      "label": "SQL SELECT v FROM checkpoint_migrations ORDER BY v DESC LIMIT 1",
+      "span_id": "8dd76d0647de9dd4",
+      "parent_id": "c9c8fc25ed1a812c",
+      "start": "2026-11-29T18:36:01.772151+00:00",
+      "duration_ms": 6.479,
+      "attributes": {
+        "logfire.span_type": "span",
+        "logfire.msg": "SELECT v FROM checkpoint_migrations ORDER BY v DESC LIMIT 1",
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.statement": "SELECT v FROM checkpoint_migrations ORDER BY v DESC LIMIT 1",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432
+      }
+    },
+    {
+      "name": "CREATE",
+      "label": "SQL CREATE TABLE IF NOT EXISTS checkpoint_migrations ( v INTEGER PRIMARY KEY",
+      "span_id": "59011fe75e8aecb4",
+      "parent_id": "c9c8fc25ed1a812c",
+      "start": "2026-11-29T18:36:01.778921+00:00",
+      "duration_ms": 1.121,
+      "attributes": {
+        "logfire.span_type": "span",
+        "logfire.msg": "CREATE TABLE IF NOT EXISTS checkpoint_migrations (\n    v INTEGER PRIMARY KEY\n);",
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.statement": "CREATE TABLE IF NOT EXISTS checkpoint_migrations (\n    v INTEGER PRIMARY KEY\n);",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432
+      }
+    },
+    {
+      "name": "INSERT",
+      "label": "SQL INSERT INTO checkpoint_migrations (v) VALUES (%s)",
+      "span_id": "e294aeddd779d8ac",
+      "parent_id": "c9c8fc25ed1a812c",
+      "start": "2026-11-29T18:36:01.780223+00:00",
+      "duration_ms": 3.272,
+      "attributes": {
+        "logfire.span_type": "span",
+        "logfire.msg": "INSERT INTO checkpoint_migrations (v) VALUES (%s)",
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.statement": "INSERT INTO checkpoint_migrations (v) VALUES (%s)",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432
+      }
+    },
+    {
+      "name": "CREATE",
+      "label": "SQL CREATE TABLE IF NOT EXISTS checkpoints ( thread_id TEXT NOT NULL, checkp",
+      "span_id": "c5ad8d7350e0d604",
+      "parent_id": "c9c8fc25ed1a812c",
+      "start": "2026-11-29T18:36:01.783690+00:00",
+      "duration_ms": 13.203,
+      "attributes": {
+        "logfire.span_type": "span",
+        "logfire.msg": "CREATE TABLE IF NOT EXISTS checkpoints … d_id, checkpoint_ns, checkpoint_id)\n);",
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.statement": "CREATE TABLE IF NOT EXISTS checkpoints (\n    thread_id TEXT NOT NULL,\n    checkpoint_ns TEXT NOT NULL DEFAULT '',\n    checkpoint_id TEXT NOT NULL,\n    parent_checkpoint_id TEXT,\n    type TEXT,\n    checkpoint JSONB NOT NULL,\n    metadata JSONB NOT NULL DEFAULT '{}',\n    PRIMARY KEY (thread_id, checkpoint_ns, checkpoint_id)\n);",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432
+      }
+    },
+    {
+      "name": "INSERT",
+      "label": "SQL INSERT INTO checkpoint_migrations (v) VALUES (%s)",
+      "span_id": "666e1d692e9d2c63",
+      "parent_id": "c9c8fc25ed1a812c",
+      "start": "2026-11-29T18:36:01.797229+00:00",
+      "duration_ms": 1.727,
+      "attributes": {
+        "logfire.span_type": "span",
+        "logfire.msg": "INSERT INTO checkpoint_migrations (v) VALUES (%s)",
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.statement": "INSERT INTO checkpoint_migrations (v) VALUES (%s)",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432
+      }
+    },
+    {
+      "name": "CREATE",
+      "label": "SQL CREATE TABLE IF NOT EXISTS checkpoint_blobs ( thread_id TEXT NOT NULL, c",
+      "span_id": "b67fa0e14b9e5a1f",
+      "parent_id": "c9c8fc25ed1a812c",
+      "start": "2026-11-29T18:36:01.799122+00:00",
+      "duration_ms": 9.632,
+      "attributes": {
+        "logfire.span_type": "span",
+        "logfire.msg": "CREATE TABLE IF NOT EXISTS checkpoint_ … d, checkpoint_ns, channel, version)\n);",
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.statement": "CREATE TABLE IF NOT EXISTS checkpoint_blobs (\n    thread_id TEXT NOT NULL,\n    checkpoint_ns TEXT NOT NULL DEFAULT '',\n    channel TEXT NOT NULL,\n    version TEXT NOT NULL,\n    type TEXT NOT NULL,\n    blob BYTEA,\n    PRIMARY KEY (thread_id, checkpoint_ns, channel, version)\n);",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432
+      }
+    },
+    {
+      "name": "INSERT",
+      "label": "SQL INSERT INTO checkpoint_migrations (v) VALUES (%s)",
+      "span_id": "23e6e37a4459fc34",
+      "parent_id": "c9c8fc25ed1a812c",
+      "start": "2026-11-29T18:36:01.808993+00:00",
+      "duration_ms": 1.508,
+      "attributes": {
+        "logfire.span_type": "span",
+        "logfire.msg": "INSERT INTO checkpoint_migrations (v) VALUES (%s)",
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.statement": "INSERT INTO checkpoint_migrations (v) VALUES (%s)",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432
+      }
+    },
+    {
+      "name": "CREATE",
+      "label": "SQL CREATE TABLE IF NOT EXISTS checkpoint_writes ( thread_id TEXT NOT NULL, ",
+      "span_id": "34f24065f0b60803",
+      "parent_id": "c9c8fc25ed1a812c",
+      "start": "2026-11-29T18:36:01.810661+00:00",
+      "duration_ms": 10.327,
+      "attributes": {
+        "logfire.span_type": "span",
+        "logfire.msg": "CREATE TABLE IF NOT EXISTS checkpoint_ … nt_ns, checkpoint_id, task_id, idx)\n);",
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.statement": "CREATE TABLE IF NOT EXISTS checkpoint_writes (\n    thread_id TEXT NOT NULL,\n    checkpoint_ns TEXT NOT NULL DEFAULT '',\n    checkpoint_id TEXT NOT NULL,\n    task_id TEXT NOT NULL,\n    idx INTEGER NOT NULL,\n    channel TEXT NOT NULL,\n    type TEXT,\n    blob BYTEA NOT NULL,\n    PRIMARY KEY (thread_id, checkpoint_ns, checkpoint_id, task_id, idx)\n);",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432
+      }
+    },
+    {
+      "name": "INSERT",
+      "label": "SQL INSERT INTO checkpoint_migrations (v) VALUES (%s)",
+      "span_id": "1698d7b18bfb78c8",
+      "parent_id": "c9c8fc25ed1a812c",
+      "start": "2026-11-29T18:36:01.821202+00:00",
+      "duration_ms": 1.918,
+      "attributes": {
+        "logfire.span_type": "span",
+        "logfire.msg": "INSERT INTO checkpoint_migrations (v) VALUES (%s)",
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.statement": "INSERT INTO checkpoint_migrations (v) VALUES (%s)",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432
+      }
+    },
+    {
+      "name": "ALTER",
+      "label": "SQL ALTER TABLE checkpoint_blobs ALTER COLUMN blob DROP not null;",
+      "span_id": "2c6f7c14a2157495",
+      "parent_id": "c9c8fc25ed1a812c",
+      "start": "2026-11-29T18:36:01.823277+00:00",
+      "duration_ms": 2.628,
+      "attributes": {
+        "logfire.span_type": "span",
+        "logfire.msg": "ALTER TABLE checkpoint_blobs ALTER COLUMN blob DROP not null;",
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.statement": "ALTER TABLE checkpoint_blobs ALTER COLUMN blob DROP not null;",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432
+      }
+    },
+    {
+      "name": "INSERT",
+      "label": "SQL INSERT INTO checkpoint_migrations (v) VALUES (%s)",
+      "span_id": "af58dc25f405c451",
+      "parent_id": "c9c8fc25ed1a812c",
+      "start": "2026-11-29T18:36:01.826068+00:00",
+      "duration_ms": 1.834,
+      "attributes": {
+        "logfire.span_type": "span",
+        "logfire.msg": "INSERT INTO checkpoint_migrations (v) VALUES (%s)",
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.statement": "INSERT INTO checkpoint_migrations (v) VALUES (%s)",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432
+      }
+    },
+    {
+      "name": "SELECT",
+      "label": "SQL SELECT 1;",
+      "span_id": "fb10311dacdfbcaf",
+      "parent_id": "c9c8fc25ed1a812c",
+      "start": "2026-11-29T18:36:01.828072+00:00",
+      "duration_ms": 1.132,
+      "attributes": {
+        "logfire.span_type": "span",
+        "logfire.msg": "SELECT 1;",
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.statement": "SELECT 1;",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432
+      }
+    },
+    {
+      "name": "INSERT",
+      "label": "SQL INSERT INTO checkpoint_migrations (v) VALUES (%s)",
+      "span_id": "41c21b202e9c9ba2",
+      "parent_id": "c9c8fc25ed1a812c",
+      "start": "2026-11-29T18:36:01.829354+00:00",
+      "duration_ms": 1.93,
+      "attributes": {
+        "logfire.span_type": "span",
+        "logfire.msg": "INSERT INTO checkpoint_migrations (v) VALUES (%s)",
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.statement": "INSERT INTO checkpoint_migrations (v) VALUES (%s)",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432
+      }
+    },
+    {
+      "name": "CREATE",
+      "label": "SQL CREATE INDEX CONCURRENTLY IF NOT EXISTS checkpoints_thread_id_idx ON che",
+      "span_id": "9db3197a30714d69",
+      "parent_id": "c9c8fc25ed1a812c",
+      "start": "2026-11-29T18:36:01.831463+00:00",
+      "duration_ms": 7.891,
+      "attributes": {
+        "logfire.span_type": "span",
+        "logfire.msg": "CREATE INDEX CONCURRENTLY IF NOT EXIST … read_id_idx ON checkpoints(thread_id);",
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.statement": "\n    CREATE INDEX CONCURRENTLY IF NOT EXISTS checkpoints_thread_id_idx ON checkpoints(thread_id);\n    ",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432
+      }
+    },
+    {
+      "name": "INSERT",
+      "label": "SQL INSERT INTO checkpoint_migrations (v) VALUES (%s)",
+      "span_id": "57dc09724088f234",
+      "parent_id": "c9c8fc25ed1a812c",
+      "start": "2026-11-29T18:36:01.839574+00:00",
+      "duration_ms": 2.541,
+      "attributes": {
+        "logfire.span_type": "span",
+        "logfire.msg": "INSERT INTO checkpoint_migrations (v) VALUES (%s)",
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.statement": "INSERT INTO checkpoint_migrations (v) VALUES (%s)",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432
+      }
+    },
+    {
+      "name": "CREATE",
+      "label": "SQL CREATE INDEX CONCURRENTLY IF NOT EXISTS checkpoint_blobs_thread_id_idx O",
+      "span_id": "bc4cc80cf202d526",
+      "parent_id": "c9c8fc25ed1a812c",
+      "start": "2026-11-29T18:36:01.842265+00:00",
+      "duration_ms": 9.981,
+      "attributes": {
+        "logfire.span_type": "span",
+        "logfire.msg": "CREATE INDEX CONCURRENTLY IF NOT EXIST … id_idx ON checkpoint_blobs(thread_id);",
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.statement": "\n    CREATE INDEX CONCURRENTLY IF NOT EXISTS checkpoint_blobs_thread_id_idx ON checkpoint_blobs(thread_id);\n    ",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432
+      }
+    },
+    {
+      "name": "INSERT",
+      "label": "SQL INSERT INTO checkpoint_migrations (v) VALUES (%s)",
+      "span_id": "01d0c55abe93ae03",
+      "parent_id": "c9c8fc25ed1a812c",
+      "start": "2026-11-29T18:36:01.852465+00:00",
+      "duration_ms": 2.478,
+      "attributes": {
+        "logfire.span_type": "span",
+        "logfire.msg": "INSERT INTO checkpoint_migrations (v) VALUES (%s)",
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.statement": "INSERT INTO checkpoint_migrations (v) VALUES (%s)",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432
+      }
+    },
+    {
+      "name": "CREATE",
+      "label": "SQL CREATE INDEX CONCURRENTLY IF NOT EXISTS checkpoint_writes_thread_id_idx ",
+      "span_id": "ad01eaa0b971e889",
+      "parent_id": "c9c8fc25ed1a812c",
+      "start": "2026-11-29T18:36:01.855143+00:00",
+      "duration_ms": 7.633,
+      "attributes": {
+        "logfire.span_type": "span",
+        "logfire.msg": "CREATE INDEX CONCURRENTLY IF NOT EXIST … d_idx ON checkpoint_writes(thread_id);",
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.statement": "\n    CREATE INDEX CONCURRENTLY IF NOT EXISTS checkpoint_writes_thread_id_idx ON checkpoint_writes(thread_id);\n    ",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432
+      }
+    },
+    {
+      "name": "INSERT",
+      "label": "SQL INSERT INTO checkpoint_migrations (v) VALUES (%s)",
+      "span_id": "f6688a16977e06c5",
+      "parent_id": "c9c8fc25ed1a812c",
+      "start": "2026-11-29T18:36:01.862972+00:00",
+      "duration_ms": 1.827,
+      "attributes": {
+        "logfire.span_type": "span",
+        "logfire.msg": "INSERT INTO checkpoint_migrations (v) VALUES (%s)",
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.statement": "INSERT INTO checkpoint_migrations (v) VALUES (%s)",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432
+      }
+    },
+    {
+      "name": "ALTER",
+      "label": "SQL ALTER TABLE checkpoint_writes ADD COLUMN IF NOT EXISTS task_path TEXT NO",
+      "span_id": "09e0135e32ee2bed",
+      "parent_id": "c9c8fc25ed1a812c",
+      "start": "2026-11-29T18:36:01.864995+00:00",
+      "duration_ms": 3.543,
+      "attributes": {
+        "logfire.span_type": "span",
+        "logfire.msg": "ALTER TABLE checkpoint_writes ADD COLU … TS task_path TEXT NOT NULL DEFAULT '';",
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.statement": "ALTER TABLE checkpoint_writes ADD COLUMN IF NOT EXISTS task_path TEXT NOT NULL DEFAULT '';",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432
+      }
+    },
+    {
+      "name": "INSERT",
+      "label": "SQL INSERT INTO checkpoint_migrations (v) VALUES (%s)",
+      "span_id": "b30dbe15137b7c0d",
+      "parent_id": "c9c8fc25ed1a812c",
+      "start": "2026-11-29T18:36:01.868771+00:00",
+      "duration_ms": 2.884,
+      "attributes": {
+        "logfire.span_type": "span",
+        "logfire.msg": "INSERT INTO checkpoint_migrations (v) VALUES (%s)",
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.statement": "INSERT INTO checkpoint_migrations (v) VALUES (%s)",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432
+      }
+    },
+    {
+      "name": "graph run {thread_id}",
+      "label": "graph run bc0ac92ac2ff43468c1e356087a1e9b6",
+      "span_id": "07d6775450e6c5aa",
+      "parent_id": "c9c8fc25ed1a812c",
+      "start": "2026-11-29T18:36:03.050245+00:00",
+      "duration_ms": 10343.642,
+      "attributes": {
+        "code.filepath": "app\\routers\\graph.py",
+        "code.function": "estimate_with_graph",
+        "code.lineno": 112,
+        "thread_id": "bc0ac92ac2ff43468c1e356087a1e9b6",
+        "model": "claude-sonnet-5-5",
+        "logfire.msg_template": "graph run {thread_id}",
+        "logfire.msg": "graph run bc0ac92ac2ff43468c1e356087a1e9b6",
+        "logfire.span_type": "span",
+        "status": "needs_review",
+        "llm_cost_usd": 0.014362,
+        "llm_calls": 2,
+        "logfire.json_schema": "{\"type\":\"object\",\"properties\":{\"thread_id\":{},\"model\":{},\"status\":{},\"llm_cost_usd\":{},\"llm_calls\":{}}}"
+      }
+    },
+    {
+      "name": "select",
+      "label": "SQL select thread_id, checkpoint, checkpoint_ns, checkpoint_id, parent_check",
+      "span_id": "a4b3bcded4eafad9",
+      "parent_id": "07d6775450e6c5aa",
+      "start": "2026-11-29T18:36:03.052677+00:00",
+      "duration_ms": 13.589,
+      "attributes": {
+        "logfire.span_type": "span",
+        "logfire.msg": "SELECT thread_id,… bl.blob]) FROM jsonb_…xt JOIN check…blobs ON … WHERE … LIMIT 1",
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.statement": "\nselect\n    thread_id,\n    checkpoint,\n    checkpoint_ns,\n    checkpoint_id,\n    parent_checkpoint_id,\n    metadata,\n    (\n        select array_agg(array[bl.channel::bytea, bl.type::bytea, bl.blob])\n        from jsonb_each_text(checkpoint -> 'channel_versions')\n        inner join checkpoint_blobs bl\n            on bl.thread_id = checkpoints.thread_id\n            and bl.checkpoint_ns = checkpoints.checkpoint_ns\n            and bl.channel = jsonb_each_text.key\n            and bl.version = jsonb_each_text.value\n    ) as channel_values,\n    (\n        select\n        array_agg(array[cw.task_id::text::bytea, cw.channel::bytea, cw.type::bytea, cw.blob, convert_to(cw.task_path, 'UTF8'), cw.idx::text::bytea])\n        from checkpoint_writes cw\n        where cw.thread_id = checkpoints.thread_id\n            and cw.checkpoint_ns = checkpoints.checkpoint_ns\n            and cw.checkpoint_id = checkpoints.checkpoint_id\n    ) as pending_writes\nfrom checkpoints WHERE thread_id = %s AND checkpoint_ns = %s ORDER BY checkpoint_id DESC LIMIT 1",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432
+      }
+    },
+    {
+      "name": "node: extract_requirements",
+      "label": "node: extract_requirements",
+      "span_id": "67c450e89b496c3f",
+      "parent_id": "07d6775450e6c5aa",
+      "start": "2026-11-29T18:36:03.080249+00:00",
+      "duration_ms": 5247.899,
+      "attributes": {
+        "code.filepath": "app\\graph\\nodes.py",
+        "code.function": "extract_requirements",
+        "code.lineno": 123,
+        "logfire.msg_template": "node: extract_requirements",
+        "logfire.msg": "node: extract_requirements",
+        "logfire.span_type": "span"
+      }
+    },
+    {
+      "name": "Message with {request_data[model]!r}",
+      "label": "Message with 'claude-sonnet-5-5'",
+      "span_id": "877ee00fd0246fea",
+      "parent_id": "67c450e89b496c3f",
+      "start": "2026-11-29T18:36:03.082772+00:00",
+      "duration_ms": 5242.393,
+      "attributes": {
+        "code.filepath": "app\\graph\\nodes.py",
+        "code.function": "_structured_call",
+        "code.lineno": 97,
+        "request_data": "{\"model\":\"claude-sonnet-5-5\"}",
+        "gen_ai.system": "anthropic",
+        "gen_ai.provider.name": "anthropic",
+        "gen_ai.request.model": "claude-sonnet-5-5",
+        "gen_ai.operation.name": "chat",
+        "gen_ai.request.max_tokens": 16000,
+        "gen_ai.input.messages": "[{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"Meeting transcript:\\n\\nReunión de descubrimiento — Proyecto \\\"Plataforma logística RUTA\\\"\\nCliente: Álvaro Sáenz (Director de Operaciones) y Nuria Prieto (IT Manager), TransPeninsular Logística\\nConsultor: equipo de estimación\\nFecha: reunión inicial\\n\\n[00:00:08] Consultor: Gracias por venir. Contadnos la foto completa y luego bajamos al detalle.\\n\\n[00:00:20] Álvaro: Somos una empresa de logística y transporte. Queremos una plataforma nueva,\\nRUTA, que unifique lo que hoy tenemos en cuatro sitios distintos. Es un proyecto grande, os aviso.\\nHay varias piezas que no tienen nada que ver entre sí.\\n\\n[00:00:52] Consultor: Perfecto, vamos pieza a pieza. Empecemos por el corazón.\\n\\n[00:01:00] Álvaro: La primera pieza es el backend de negocio: gestión de pedidos, asignación de\\nrutas, seguimiento de envíos y el cálculo de tarifas. Es el núcleo. Tiene que exponer una API para\\ntodo lo demás. Hoy esto lo llevamos medio a mano y en hojas de cálculo, así que es de cero.\\n\\n[00:02:15] Nuria: Y ojo, tiene que integrarse con nuestro ERP. Usamos SAP. Necesitamos una\\nintegración con SAP para sincronizar facturación, clientes y el maestro de artículos. Eso es un\\nmundo aparte: hay que mapear IDocs, montar la capa de middleware y gestionar reintentos. No lo\\nsubestiméis, que ya nos hemos quemado antes con integraciones de SAP.\\n\\n[00:03:40] Consultor: Anotado, integración con ERP SAP como componente propio. ¿Qué más?\\n\\n[00:03:48] Álvaro: La tercera pieza es una app móvil para los repartidores. Android e iOS. Tienen\\nque ver su hoja de ruta del día, confirmar entregas con firma y foto, y funcionar sin cobertura —\\nmodo offline con sincronización cuando vuelve la conexión. Los repartidores no son técnicos, así\\nque tiene que ser muy simple.\\n\\n[00:05:10] Nuria: Y la cuarta, que para dirección es la que más ilusión hace: un panel de\\nanalítica. Cuadros de mando con KPIs de entregas a tiempo, costes por ruta, incidencias. Dirección\\nquiere ver tendencias y poder filtrar por zona y por cliente. Idealmente con alertas cuando algo se\\nsale de lo normal.\\n\\n[00:06:30] Consultor: O sea, cuatro componentes bien diferenciados: backend de negocio con API,\\nintegración con SAP, app móvil para repartidores con modo offline, y un panel de analítica con\\ncuadros de mando. ¿Prioridad o van a la vez?\\n\\n[00:06:55] Álvaro: El backend y la integración con SAP son lo primero, sin eso no hay nada. La app\\ny la analítica pueden ir un poco después, pero las queremos todas en el alcance de la estimación.\\n\\n[00:07:30] Nuria: Sobre tecnología: no os casamos con nada, pero el equipo interno se maneja con\\nPython y con React para el front. La app móvil nos da igual si es nativa o híbrida, lo que salga\\nmejor. La base de datos que propongáis.\\n\\n[00:08:15] Consultor: Clarísimo. Os preparamos una estimación de esfuerzo por componente y un total,\\ncon las tarifas históricas de proyectos parecidos que tengamos.\\n\\n[00:08:28] Álvaro: Eso es justo lo que necesito para llevarlo a comité. Gracias.\\n\"}]}]",
+        "gen_ai.system_instructions": "[{\"type\":\"text\",\"content\":\"You extract requirements from the transcript of a client meeting at a software consultancy. The transcript is usually in Spanish.\\n\\nList every requirement the client states or confirms: features, integrations with other systems, platforms and devices, and constraints such as performance, availability, security or deadlines. Write each one as a short, self-contained English sentence. Do not add requirements that were not discussed, and do not estimate effort.\"}]",
+        "async": true,
+        "logfire.msg_template": "Message with {request_data[model]!r}",
+        "logfire.msg": "Message with 'claude-sonnet-5-5'",
+        "logfire.tags": [
+          "LLM"
+        ],
+        "logfire.span_type": "span",
+        "gen_ai.output.messages": "[{\"role\":\"assistant\",\"parts\":[{\"type\":\"text\",\"content\":\"{\\\"requirements\\\":[\\\"The platform RUTA must unify the client's current systems, which are spread across four different places, into one platform.\\\",\\\"The business backend must manage orders.\\\",\\\"The business backend must handle route assignment.\\\",\\\"The business backend must provide shipment tracking.\\\",\\\"The business backend must calculate tariffs.\\\",\\\"The backend must expose an API for all other components.\\\",\\\"The backend must be built from scratch, replacing the current manual and spreadsheet-based process.\\\",\\\"The platform must integrate with the client's SAP ERP.\\\",\\\"The SAP integration must synchronize invoicing, customers and the item master data.\\\",\\\"The SAP integration must map IDocs, include a middleware layer and handle retries.\\\",\\\"A mobile app for delivery drivers must be provided for both Android and iOS.\\\",\\\"The mobile app must show drivers their daily route sheet.\\\",\\\"The mobile app must let drivers confirm deliveries with signature and photo.\\\",\\\"The mobile app must work offline and synchronize when connectivity returns.\\\",\\\"The mobile app must be very simple to use because drivers are not technical users.\\\",\\\"An analytics dashboard must show KPIs for on-time deliveries, cost per route and incidents.\\\",\\\"The analytics dashboard must show trends and allow filtering by zone and by customer.\\\",\\\"The analytics dashboard should ideally send alerts when metrics deviate from normal.\\\",\\\"The backend and the SAP integration are the first priority, while the mobile app and analytics can follow later.\\\",\\\"All four components must be included in the scope of the estimation.\\\",\\\"The internal team works with Python and React for the front end, so the technology should suit these skills.\\\",\\\"The mobile app may be native or hybrid, whichever is best.\\\",\\\"The database technology is open and to be proposed by the consultant.\\\",\\\"The estimate must give effort per component and a total, using historical rates from similar projects.\\\"]}\"}],\"finish_reason\":\"end_turn\"}]",
+        "gen_ai.response.model": "claude-sonnet-5-5",
+        "gen_ai.response.id": "msg_011ChXhiKAsGbJYC4MAM2AXX",
+        "gen_ai.usage.input_tokens": 1679,
+        "gen_ai.usage.output_tokens": 556,
+        "gen_ai.usage.raw": "{\"cache_creation\":{\"ephemeral_1h_input_tokens\":0,\"ephemeral_5m_input_tokens\":0},\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"inference_geo\":\"global\",\"input_tokens\":1679,\"output_tokens\":556,\"output_tokens_details\":{\"thinking_tokens\":0},\"service_tier\":\"standard\",\"speed\":\"standard\"}",
+        "gen_ai.response.finish_reasons": "[\"end_turn\"]",
+        "logfire.json_schema": "{\"type\":\"object\",\"properties\":{\"request_data\":{\"type\":\"object\"},\"gen_ai.system\":{},\"gen_ai.provider.name\":{},\"gen_ai.request.model\":{},\"gen_ai.operation.name\":{},\"gen_ai.request.max_tokens\":{},\"gen_ai.input.messages\":{\"type\":\"array\"},\"gen_ai.system_instructions\":{\"type\":\"array\"},\"async\":{},\"gen_ai.output.messages\":{\"type\":\"array\"},\"gen_ai.response.model\":{},\"gen_ai.response.id\":{},\"gen_ai.usage.input_tokens\":{},\"gen_ai.usage.output_tokens\":{},\"gen_ai.usage.raw\":{\"type\":\"object\"},\"gen_ai.response.finish_reasons\":{\"type\":\"array\"}}}"
+      }
+    },
+    {
+      "name": "requirements extracted",
+      "label": "requirements extracted",
+      "span_id": "66eb57dfcbf089fb",
+      "parent_id": "67c450e89b496c3f",
+      "start": "2026-11-29T18:36:08.327859+00:00",
+      "duration_ms": 0.0,
+      "attributes": {
+        "logfire.span_type": "log",
+        "logfire.level_num": 9,
+        "logfire.msg_template": "requirements extracted",
+        "logfire.msg": "requirements extracted",
+        "code.filepath": "app\\graph\\nodes.py",
+        "code.function": "extract_requirements",
+        "code.lineno": 129,
+        "count": 24,
+        "logfire.json_schema": "{\"type\":\"object\",\"properties\":{\"count\":{}}}"
+      }
+    },
+    {
+      "name": "INSERT",
+      "label": "SQL INSERT INTO checkpoint_blobs (thread_id, checkpoint_ns, channel, version",
+      "span_id": "edf1b235b1ec4bfb",
+      "parent_id": "07d6775450e6c5aa",
+      "start": "2026-11-29T18:36:03.083345+00:00",
+      "duration_ms": 2.28,
+      "attributes": {
+        "logfire.span_type": "span",
+        "logfire.msg": "INSERT INTO check…blobs (thread_id, … type, blob) VALUES (%s, %s, %s, %s, %s, %s)",
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.statement": "\n    INSERT INTO checkpoint_blobs (thread_id, checkpoint_ns, channel, version, type, blob)\n    VALUES (%s, %s, %s, %s, %s, %s)\n    ON CONFLICT (thread_id, checkpoint_ns, channel, version) DO NOTHING\n",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432
+      }
+    },
+    {
+      "name": "INSERT",
+      "label": "SQL INSERT INTO checkpoint_writes (thread_id, checkpoint_ns, checkpoint_id, ",
+      "span_id": "d410aaccb240e9dd",
+      "parent_id": "07d6775450e6c5aa",
+      "start": "2026-11-29T18:36:03.084675+00:00",
+      "duration_ms": 0.47,
+      "attributes": {
+        "logfire.span_type": "span",
+        "logfire.msg": "INSERT INTO chec…ites (thread_id, … type, blob) VALUES (%s, %s, %s,… %s, %s, %s)",
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.statement": "\n    INSERT INTO checkpoint_writes (thread_id, checkpoint_ns, checkpoint_id, task_id, task_path, idx, channel, type, blob)\n    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)\n    ON CONFLICT (thread_id, checkpoint_ns, checkpoint_id, task_id, idx) DO NOTHING\n",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432
+      }
+    },
+    {
+      "name": "INSERT",
+      "label": "SQL INSERT INTO checkpoints (thread_id, checkpoint_ns, checkpoint_id, parent",
+      "span_id": "20619e108c79c2bb",
+      "parent_id": "07d6775450e6c5aa",
+      "start": "2026-11-29T18:36:03.085803+00:00",
+      "duration_ms": 0.804,
+      "attributes": {
+        "logfire.span_type": "span",
+        "logfire.msg": "INSERT INTO check…oints (thread_id, …t, metadata) VALUES (%s, %s, %s, %s, %s, %s)",
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.statement": "\n    INSERT INTO checkpoints (thread_id, checkpoint_ns, checkpoint_id, parent_checkpoint_id, checkpoint, metadata)\n    VALUES (%s, %s, %s, %s, %s, %s)\n    ON CONFLICT (thread_id, checkpoint_ns, checkpoint_id)\n    DO UPDATE SET\n        checkpoint = EXCLUDED.checkpoint,\n        metadata = EXCLUDED.metadata;\n",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432
+      }
+    },
+    {
+      "name": "INSERT",
+      "label": "SQL INSERT INTO checkpoints (thread_id, checkpoint_ns, checkpoint_id, parent",
+      "span_id": "b28b9cff20da6b2b",
+      "parent_id": "07d6775450e6c5aa",
+      "start": "2026-11-29T18:36:03.148119+00:00",
+      "duration_ms": 0.364,
+      "attributes": {
+        "logfire.span_type": "span",
+        "logfire.msg": "INSERT INTO check…oints (thread_id, …t, metadata) VALUES (%s, %s, %s, %s, %s, %s)",
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.statement": "\n    INSERT INTO checkpoints (thread_id, checkpoint_ns, checkpoint_id, parent_checkpoint_id, checkpoint, metadata)\n    VALUES (%s, %s, %s, %s, %s, %s)\n    ON CONFLICT (thread_id, checkpoint_ns, checkpoint_id)\n    DO UPDATE SET\n        checkpoint = EXCLUDED.checkpoint,\n        metadata = EXCLUDED.metadata;\n",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432
+      }
+    },
+    {
+      "name": "node: classify_components",
+      "label": "node: classify_components",
+      "span_id": "37430dd938004280",
+      "parent_id": "07d6775450e6c5aa",
+      "start": "2026-11-29T18:36:08.331156+00:00",
+      "duration_ms": 3292.691,
+      "attributes": {
+        "code.filepath": "app\\graph\\nodes.py",
+        "code.function": "classify_components",
+        "code.lineno": 134,
+        "logfire.msg_template": "node: classify_components",
+        "logfire.msg": "node: classify_components",
+        "logfire.span_type": "span"
+      }
+    },
+    {
+      "name": "Message with {request_data[model]!r}",
+      "label": "Message with 'claude-sonnet-5-5'",
+      "span_id": "925c2dbd3cfb8689",
+      "parent_id": "37430dd938004280",
+      "start": "2026-11-29T18:36:08.331879+00:00",
+      "duration_ms": 3289.27,
+      "attributes": {
+        "code.filepath": "app\\graph\\nodes.py",
+        "code.function": "_structured_call",
+        "code.lineno": 97,
+        "request_data": "{\"model\":\"claude-sonnet-5-5\"}",
+        "gen_ai.system": "anthropic",
+        "gen_ai.provider.name": "anthropic",
+        "gen_ai.request.model": "claude-sonnet-5-5",
+        "gen_ai.operation.name": "chat",
+        "gen_ai.request.max_tokens": 16000,
+        "gen_ai.input.messages": "[{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"Requirements of the project:\\n\\n- The platform RUTA must unify the client's current systems, which are spread across four different places, into one platform.\\n- The business backend must manage orders.\\n- The business backend must handle route assignment.\\n- The business backend must provide shipment tracking.\\n- The business backend must calculate tariffs.\\n- The backend must expose an API for all other components.\\n- The backend must be built from scratch, replacing the current manual and spreadsheet-based process.\\n- The platform must integrate with the client's SAP ERP.\\n- The SAP integration must synchronize invoicing, customers and the item master data.\\n- The SAP integration must map IDocs, include a middleware layer and handle retries.\\n- A mobile app for delivery drivers must be provided for both Android and iOS.\\n- The mobile app must show drivers their daily route sheet.\\n- The mobile app must let drivers confirm deliveries with signature and photo.\\n- The mobile app must work offline and synchronize when connectivity returns.\\n- The mobile app must be very simple to use because drivers are not technical users.\\n- An analytics dashboard must show KPIs for on-time deliveries, cost per route and incidents.\\n- The analytics dashboard must show trends and allow filtering by zone and by customer.\\n- The analytics dashboard should ideally send alerts when metrics deviate from normal.\\n- The backend and the SAP integration are the first priority, while the mobile app and analytics can follow later.\\n- All four components must be included in the scope of the estimation.\\n- The internal team works with Python and React for the front end, so the technology should suit these skills.\\n- The mobile app may be native or hybrid, whichever is best.\\n- The database technology is open and to be proposed by the consultant.\\n- The estimate must give effort per component and a total, using historical rates from similar projects.\"}]}]",
+        "gen_ai.system_instructions": "[{\"type\":\"text\",\"content\":\"You group the requirements of a software project into the components that need their own estimate: pieces with their own scope and their own kind of comparable past work (for example a business backend, an ERP integration, a mobile app). Do not split a component into small tasks, and do not merge unrelated pieces into one. Every requirement belongs to one component.\\n\\nFor each component give a short name, its category, and a search_query: a short English description of what the component does, used to find comparable components in the consultancy's historical budgets (for example 'ERP integration that syncs invoices and customers with retries'). Never put the whole project in one search_query.\"}]",
+        "async": true,
+        "logfire.msg_template": "Message with {request_data[model]!r}",
+        "logfire.msg": "Message with 'claude-sonnet-5-5'",
+        "logfire.tags": [
+          "LLM"
+        ],
+        "logfire.span_type": "span",
+        "gen_ai.output.messages": "[{\"role\":\"assistant\",\"parts\":[{\"type\":\"text\",\"content\":\"{\\\"components\\\":[{\\\"name\\\":\\\"Business Backend and API\\\",\\\"category\\\":\\\"backend\\\",\\\"search_query\\\":\\\"Logistics business backend built from scratch with order management, route assignment, shipment tracking, tariff calculation and a REST API for other components\\\"},{\\\"name\\\":\\\"SAP ERP Integration\\\",\\\"category\\\":\\\"integration\\\",\\\"search_query\\\":\\\"SAP ERP integration with middleware layer that syncs invoicing, customers and item master data through IDoc mapping with retries\\\"},{\\\"name\\\":\\\"Driver Mobile App\\\",\\\"category\\\":\\\"mobile\\\",\\\"search_query\\\":\\\"Cross-platform Android and iOS delivery driver app with daily route sheet, proof of delivery by signature and photo, and offline mode with sync\\\"},{\\\"name\\\":\\\"Analytics Dashboard\\\",\\\"category\\\":\\\"frontend\\\",\\\"search_query\\\":\\\"Web analytics dashboard with logistics KPIs, trends, filters by zone and customer, and anomaly alerts\\\"}]}\"}],\"finish_reason\":\"end_turn\"}]",
+        "gen_ai.response.model": "claude-sonnet-5-5",
+        "gen_ai.response.id": "msg_011ChXhigrrK6D4mcPJbkPMR",
+        "gen_ai.usage.input_tokens": 1287,
+        "gen_ai.usage.output_tokens": 287,
+        "gen_ai.usage.raw": "{\"cache_creation\":{\"ephemeral_1h_input_tokens\":0,\"ephemeral_5m_input_tokens\":0},\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"inference_geo\":\"global\",\"input_tokens\":1287,\"output_tokens\":287,\"output_tokens_details\":{\"thinking_tokens\":0},\"service_tier\":\"standard\",\"speed\":\"standard\"}",
+        "gen_ai.response.finish_reasons": "[\"end_turn\"]",
+        "logfire.json_schema": "{\"type\":\"object\",\"properties\":{\"request_data\":{\"type\":\"object\"},\"gen_ai.system\":{},\"gen_ai.provider.name\":{},\"gen_ai.request.model\":{},\"gen_ai.operation.name\":{},\"gen_ai.request.max_tokens\":{},\"gen_ai.input.messages\":{\"type\":\"array\"},\"gen_ai.system_instructions\":{\"type\":\"array\"},\"async\":{},\"gen_ai.output.messages\":{\"type\":\"array\"},\"gen_ai.response.model\":{},\"gen_ai.response.id\":{},\"gen_ai.usage.input_tokens\":{},\"gen_ai.usage.output_tokens\":{},\"gen_ai.usage.raw\":{\"type\":\"object\"},\"gen_ai.response.finish_reasons\":{\"type\":\"array\"}}}"
+      }
+    },
+    {
+      "name": "components classified",
+      "label": "components classified",
+      "span_id": "8424f286367d83ca",
+      "parent_id": "37430dd938004280",
+      "start": "2026-11-29T18:36:11.623071+00:00",
+      "duration_ms": 0.0,
+      "attributes": {
+        "logfire.span_type": "log",
+        "logfire.level_num": 9,
+        "logfire.msg_template": "components classified",
+        "logfire.msg": "components classified",
+        "code.filepath": "app\\graph\\nodes.py",
+        "code.function": "classify_components",
+        "code.lineno": 150,
+        "names": "[\"Business Backend and API\",\"SAP ERP Integration\",\"Driver Mobile App\",\"Analytics Dashboard\"]",
+        "logfire.json_schema": "{\"type\":\"object\",\"properties\":{\"names\":{\"type\":\"array\"}}}"
+      }
+    },
+    {
+      "name": "INSERT",
+      "label": "SQL INSERT INTO checkpoint_blobs (thread_id, checkpoint_ns, channel, version",
+      "span_id": "0922131a88811388",
+      "parent_id": "07d6775450e6c5aa",
+      "start": "2026-11-29T18:36:08.333544+00:00",
+      "duration_ms": 0.362,
+      "attributes": {
+        "logfire.span_type": "span",
+        "logfire.msg": "INSERT INTO check…blobs (thread_id, … type, blob) VALUES (%s, %s, %s, %s, %s, %s)",
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.statement": "\n    INSERT INTO checkpoint_blobs (thread_id, checkpoint_ns, channel, version, type, blob)\n    VALUES (%s, %s, %s, %s, %s, %s)\n    ON CONFLICT (thread_id, checkpoint_ns, channel, version) DO NOTHING\n",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432
+      }
+    },
+    {
+      "name": "INSERT",
+      "label": "SQL INSERT INTO checkpoints (thread_id, checkpoint_ns, checkpoint_id, parent",
+      "span_id": "d36c881665bde373",
+      "parent_id": "07d6775450e6c5aa",
+      "start": "2026-11-29T18:36:08.334086+00:00",
+      "duration_ms": 0.548,
+      "attributes": {
+        "logfire.span_type": "span",
+        "logfire.msg": "INSERT INTO check…oints (thread_id, …t, metadata) VALUES (%s, %s, %s, %s, %s, %s)",
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.statement": "\n    INSERT INTO checkpoints (thread_id, checkpoint_ns, checkpoint_id, parent_checkpoint_id, checkpoint, metadata)\n    VALUES (%s, %s, %s, %s, %s, %s)\n    ON CONFLICT (thread_id, checkpoint_ns, checkpoint_id)\n    DO UPDATE SET\n        checkpoint = EXCLUDED.checkpoint,\n        metadata = EXCLUDED.metadata;\n",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432
+      }
+    },
+    {
+      "name": "INSERT",
+      "label": "SQL INSERT INTO checkpoint_writes (thread_id, checkpoint_ns, checkpoint_id, ",
+      "span_id": "908e3829acbd4a3c",
+      "parent_id": "07d6775450e6c5aa",
+      "start": "2026-11-29T18:36:08.334924+00:00",
+      "duration_ms": 0.313,
+      "attributes": {
+        "logfire.span_type": "span",
+        "logfire.msg": "INSERT INTO chec…ites (thread_id, … type, blob) VALUES (%s, %s, %s,… %s, %s, %s)",
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.statement": "\n    INSERT INTO checkpoint_writes (thread_id, checkpoint_ns, checkpoint_id, task_id, task_path, idx, channel, type, blob)\n    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)\n    ON CONFLICT (thread_id, checkpoint_ns, checkpoint_id, task_id, idx) DO NOTHING\n",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432
+      }
+    },
+    {
+      "name": "node: search_budgets",
+      "label": "node: search_budgets",
+      "span_id": "16e61fa1b34ab805",
+      "parent_id": "07d6775450e6c5aa",
+      "start": "2026-11-29T18:36:11.633360+00:00",
+      "duration_ms": 1569.728,
+      "attributes": {
+        "code.filepath": "app\\graph\\nodes.py",
+        "code.function": "search_budgets",
+        "code.lineno": 156,
+        "logfire.msg_template": "node: search_budgets",
+        "logfire.msg": "node: search_budgets",
+        "logfire.span_type": "span"
+      }
+    },
+    {
+      "name": "POST",
+      "label": "HTTP POST https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents",
+      "span_id": "a8d3334765a8a88a",
+      "parent_id": "16e61fa1b34ab805",
+      "start": "2026-11-29T18:36:11.672494+00:00",
+      "duration_ms": 302.407,
+      "attributes": {
+        "http.method": "POST",
+        "http.url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents",
+        "logfire.span_type": "span",
+        "logfire.msg": "POST generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents",
+        "http.status_code": 200,
+        "http.target": "/v1beta/models/gemini-embedding-001:batchEmbedContents"
+      }
+    },
+    {
+      "name": "BEGIN;",
+      "label": "SQL BEGIN;",
+      "span_id": "e64e2dd8d70951ea",
+      "parent_id": "16e61fa1b34ab805",
+      "start": "2026-11-29T18:36:12.021890+00:00",
+      "duration_ms": 2.166,
+      "attributes": {
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432,
+        "net.transport": "ip_tcp",
+        "db.statement": "BEGIN;",
+        "logfire.span_type": "span",
+        "logfire.msg": "BEGIN;"
+      }
+    },
+    {
+      "name": "select",
+      "label": "SQL select pg_catalog.version()",
+      "span_id": "b84960b50d62d167",
+      "parent_id": "16e61fa1b34ab805",
+      "start": "2026-11-29T18:36:12.027917+00:00",
+      "duration_ms": 3.242,
+      "attributes": {
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432,
+        "net.transport": "ip_tcp",
+        "db.statement": "select pg_catalog.version()",
+        "logfire.span_type": "span",
+        "logfire.msg": "select pg_catalog.version()"
+      }
+    },
+    {
+      "name": "select",
+      "label": "SQL select current_schema()",
+      "span_id": "c036d083deeb8cd1",
+      "parent_id": "16e61fa1b34ab805",
+      "start": "2026-11-29T18:36:12.034470+00:00",
+      "duration_ms": 1.22,
+      "attributes": {
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432,
+        "net.transport": "ip_tcp",
+        "db.statement": "select current_schema()",
+        "logfire.span_type": "span",
+        "logfire.msg": "select current_schema()"
+      }
+    },
+    {
+      "name": "show",
+      "label": "SQL show transaction isolation level",
+      "span_id": "c40b227095c2deb2",
+      "parent_id": "16e61fa1b34ab805",
+      "start": "2026-11-29T18:36:12.037125+00:00",
+      "duration_ms": 0.919,
+      "attributes": {
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432,
+        "net.transport": "ip_tcp",
+        "db.statement": "show transaction isolation level",
+        "logfire.span_type": "span",
+        "logfire.msg": "show transaction isolation level"
+      }
+    },
+    {
+      "name": "show",
+      "label": "SQL show standard_conforming_strings",
+      "span_id": "97cd7fa25dbe74b9",
+      "parent_id": "16e61fa1b34ab805",
+      "start": "2026-11-29T18:36:12.039100+00:00",
+      "duration_ms": 0.808,
+      "attributes": {
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432,
+        "net.transport": "ip_tcp",
+        "db.statement": "show standard_conforming_strings",
+        "logfire.span_type": "span",
+        "logfire.msg": "show standard_conforming_strings"
+      }
+    },
+    {
+      "name": "ROLLBACK;",
+      "label": "SQL ROLLBACK;",
+      "span_id": "7ec89aae88860752",
+      "parent_id": "16e61fa1b34ab805",
+      "start": "2026-11-29T18:36:12.040198+00:00",
+      "duration_ms": 0.957,
+      "attributes": {
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432,
+        "net.transport": "ip_tcp",
+        "db.statement": "ROLLBACK;",
+        "logfire.span_type": "span",
+        "logfire.msg": "ROLLBACK;"
+      }
+    },
+    {
+      "name": "BEGIN;",
+      "label": "SQL BEGIN;",
+      "span_id": "156b0eabec545a02",
+      "parent_id": "16e61fa1b34ab805",
+      "start": "2026-11-29T18:36:12.050560+00:00",
+      "duration_ms": 1.045,
+      "attributes": {
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432,
+        "net.transport": "ip_tcp",
+        "db.statement": "BEGIN;",
+        "logfire.span_type": "span",
+        "logfire.msg": "BEGIN;"
+      }
+    },
+    {
+      "name": "SELECT",
+      "label": "SQL SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content,",
+      "span_id": "d928bbb943224a03",
+      "parent_id": "16e61fa1b34ab805",
+      "start": "2026-11-29T18:36:12.076940+00:00",
+      "duration_ms": 61.621,
+      "attributes": {
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432,
+        "net.transport": "ip_tcp",
+        "db.statement": "SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content, chunks.metadata, chunks.embedding <=> $1 AS distance \nFROM chunks ORDER BY chunks.embedding <=> $1 \n LIMIT $2::INTEGER",
+        "logfire.span_type": "span",
+        "logfire.msg": "SELECT chunks.id,…S distance FROM chunks"
+      }
+    },
+    {
+      "name": "SELECT",
+      "label": "SQL SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content,",
+      "span_id": "6014bd0ac69b2b3b",
+      "parent_id": "16e61fa1b34ab805",
+      "start": "2026-11-29T18:36:12.149934+00:00",
+      "duration_ms": 15.967,
+      "attributes": {
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432,
+        "net.transport": "ip_tcp",
+        "db.statement": "SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content, chunks.metadata, ts_rank(chunks.content_tsv, CAST(replace(CAST(plainto_tsquery('english', $1::VARCHAR) AS TEXT), $2::VARCHAR, $3::VARCHAR) AS TSQUERY)) AS rank \nFROM chunks \nWHERE chunks.content_tsv @@ CAST(replace(CAST(plainto_tsquery('english', $1::VARCHAR) AS TEXT), $2::VARCHAR, $3::VARCHAR) AS TSQUERY) ORDER BY ts_rank(chunks.content_tsv, CAST(replace(CAST(plainto_tsquery('english', $1::VARCHAR) AS TEXT), $2::VARCHAR, $3::VARCHAR) AS TSQUERY)) DESC, chunks.id \n LIMIT $4::INTEGER",
+        "logfire.span_type": "span",
+        "logfire.msg": "SELECT chunks.id,…)) AS rank FROM chunks WHERE …"
+      }
+    },
+    {
+      "name": "POST",
+      "label": "HTTP POST https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents",
+      "span_id": "61ae09944a427f10",
+      "parent_id": "16e61fa1b34ab805",
+      "start": "2026-11-29T18:36:12.169352+00:00",
+      "duration_ms": 266.599,
+      "attributes": {
+        "http.method": "POST",
+        "http.url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents",
+        "logfire.span_type": "span",
+        "logfire.msg": "POST generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents",
+        "http.status_code": 200,
+        "http.target": "/v1beta/models/gemini-embedding-001:batchEmbedContents"
+      }
+    },
+    {
+      "name": "SELECT",
+      "label": "SQL SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content,",
+      "span_id": "ea10fc067733a511",
+      "parent_id": "16e61fa1b34ab805",
+      "start": "2026-11-29T18:36:12.451873+00:00",
+      "duration_ms": 46.331,
+      "attributes": {
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432,
+        "net.transport": "ip_tcp",
+        "db.statement": "SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content, chunks.metadata, chunks.embedding <=> $1 AS distance \nFROM chunks ORDER BY chunks.embedding <=> $1 \n LIMIT $2::INTEGER",
+        "logfire.span_type": "span",
+        "logfire.msg": "SELECT chunks.id,…S distance FROM chunks"
+      }
+    },
+    {
+      "name": "SELECT",
+      "label": "SQL SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content,",
+      "span_id": "e9ba32e3f2fe4cea",
+      "parent_id": "16e61fa1b34ab805",
+      "start": "2026-11-29T18:36:12.500052+00:00",
+      "duration_ms": 1.764,
+      "attributes": {
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432,
+        "net.transport": "ip_tcp",
+        "db.statement": "SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content, chunks.metadata, ts_rank(chunks.content_tsv, CAST(replace(CAST(plainto_tsquery('english', $1::VARCHAR) AS TEXT), $2::VARCHAR, $3::VARCHAR) AS TSQUERY)) AS rank \nFROM chunks \nWHERE chunks.content_tsv @@ CAST(replace(CAST(plainto_tsquery('english', $1::VARCHAR) AS TEXT), $2::VARCHAR, $3::VARCHAR) AS TSQUERY) ORDER BY ts_rank(chunks.content_tsv, CAST(replace(CAST(plainto_tsquery('english', $1::VARCHAR) AS TEXT), $2::VARCHAR, $3::VARCHAR) AS TSQUERY)) DESC, chunks.id \n LIMIT $4::INTEGER",
+        "logfire.span_type": "span",
+        "logfire.msg": "SELECT chunks.id,…)) AS rank FROM chunks WHERE …"
+      }
+    },
+    {
+      "name": "POST",
+      "label": "HTTP POST https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents",
+      "span_id": "b53549877d543001",
+      "parent_id": "16e61fa1b34ab805",
+      "start": "2026-11-29T18:36:12.504086+00:00",
+      "duration_ms": 293.778,
+      "attributes": {
+        "http.method": "POST",
+        "http.url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents",
+        "logfire.span_type": "span",
+        "logfire.msg": "POST generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents",
+        "http.status_code": 200,
+        "http.target": "/v1beta/models/gemini-embedding-001:batchEmbedContents"
+      }
+    },
+    {
+      "name": "SELECT",
+      "label": "SQL SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content,",
+      "span_id": "5e953793d3a63c98",
+      "parent_id": "16e61fa1b34ab805",
+      "start": "2026-11-29T18:36:12.806499+00:00",
+      "duration_ms": 45.675,
+      "attributes": {
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432,
+        "net.transport": "ip_tcp",
+        "db.statement": "SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content, chunks.metadata, chunks.embedding <=> $1 AS distance \nFROM chunks ORDER BY chunks.embedding <=> $1 \n LIMIT $2::INTEGER",
+        "logfire.span_type": "span",
+        "logfire.msg": "SELECT chunks.id,…S distance FROM chunks"
+      }
+    },
+    {
+      "name": "SELECT",
+      "label": "SQL SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content,",
+      "span_id": "a40e09e878aed905",
+      "parent_id": "16e61fa1b34ab805",
+      "start": "2026-11-29T18:36:12.855736+00:00",
+      "duration_ms": 4.191,
+      "attributes": {
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432,
+        "net.transport": "ip_tcp",
+        "db.statement": "SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content, chunks.metadata, ts_rank(chunks.content_tsv, CAST(replace(CAST(plainto_tsquery('english', $1::VARCHAR) AS TEXT), $2::VARCHAR, $3::VARCHAR) AS TSQUERY)) AS rank \nFROM chunks \nWHERE chunks.content_tsv @@ CAST(replace(CAST(plainto_tsquery('english', $1::VARCHAR) AS TEXT), $2::VARCHAR, $3::VARCHAR) AS TSQUERY) ORDER BY ts_rank(chunks.content_tsv, CAST(replace(CAST(plainto_tsquery('english', $1::VARCHAR) AS TEXT), $2::VARCHAR, $3::VARCHAR) AS TSQUERY)) DESC, chunks.id \n LIMIT $4::INTEGER",
+        "logfire.span_type": "span",
+        "logfire.msg": "SELECT chunks.id,…)) AS rank FROM chunks WHERE …"
+      }
+    },
+    {
+      "name": "POST",
+      "label": "HTTP POST https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents",
+      "span_id": "a3fac52843bc3f39",
+      "parent_id": "16e61fa1b34ab805",
+      "start": "2026-11-29T18:36:12.865791+00:00",
+      "duration_ms": 257.043,
+      "attributes": {
+        "http.method": "POST",
+        "http.url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents",
+        "logfire.span_type": "span",
+        "logfire.msg": "POST generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:batchEmbedContents",
+        "http.status_code": 200,
+        "http.target": "/v1beta/models/gemini-embedding-001:batchEmbedContents"
+      }
+    },
+    {
+      "name": "SELECT",
+      "label": "SQL SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content,",
+      "span_id": "147d808ba99e0b19",
+      "parent_id": "16e61fa1b34ab805",
+      "start": "2026-11-29T18:36:13.139957+00:00",
+      "duration_ms": 51.027,
+      "attributes": {
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432,
+        "net.transport": "ip_tcp",
+        "db.statement": "SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content, chunks.metadata, chunks.embedding <=> $1 AS distance \nFROM chunks ORDER BY chunks.embedding <=> $1 \n LIMIT $2::INTEGER",
+        "logfire.span_type": "span",
+        "logfire.msg": "SELECT chunks.id,…S distance FROM chunks"
+      }
+    },
+    {
+      "name": "SELECT",
+      "label": "SQL SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content,",
+      "span_id": "338b2f55803db1dd",
+      "parent_id": "16e61fa1b34ab805",
+      "start": "2026-11-29T18:36:13.195735+00:00",
+      "duration_ms": 3.71,
+      "attributes": {
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432,
+        "net.transport": "ip_tcp",
+        "db.statement": "SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content, chunks.metadata, ts_rank(chunks.content_tsv, CAST(replace(CAST(plainto_tsquery('english', $1::VARCHAR) AS TEXT), $2::VARCHAR, $3::VARCHAR) AS TSQUERY)) AS rank \nFROM chunks \nWHERE chunks.content_tsv @@ CAST(replace(CAST(plainto_tsquery('english', $1::VARCHAR) AS TEXT), $2::VARCHAR, $3::VARCHAR) AS TSQUERY) ORDER BY ts_rank(chunks.content_tsv, CAST(replace(CAST(plainto_tsquery('english', $1::VARCHAR) AS TEXT), $2::VARCHAR, $3::VARCHAR) AS TSQUERY)) DESC, chunks.id \n LIMIT $4::INTEGER",
+        "logfire.span_type": "span",
+        "logfire.msg": "SELECT chunks.id,…)) AS rank FROM chunks WHERE …"
+      }
+    },
+    {
+      "name": "budget search done",
+      "label": "budget search done",
+      "span_id": "6ac76a7f09ee89be",
+      "parent_id": "16e61fa1b34ab805",
+      "start": "2026-11-29T18:36:13.202701+00:00",
+      "duration_ms": 0.0,
+      "attributes": {
+        "logfire.span_type": "log",
+        "logfire.level_num": 9,
+        "logfire.msg_template": "budget search done",
+        "logfire.msg": "budget search done",
+        "code.filepath": "app\\graph\\nodes.py",
+        "code.function": "search_budgets",
+        "code.lineno": 178,
+        "components": 4,
+        "matches": 20,
+        "logfire.json_schema": "{\"type\":\"object\",\"properties\":{\"components\":{},\"matches\":{}}}"
+      }
+    },
+    {
+      "name": "INSERT",
+      "label": "SQL INSERT INTO checkpoint_blobs (thread_id, checkpoint_ns, channel, version",
+      "span_id": "a7b4f7b59b706497",
+      "parent_id": "07d6775450e6c5aa",
+      "start": "2026-11-29T18:36:11.634379+00:00",
+      "duration_ms": 2.627,
+      "attributes": {
+        "logfire.span_type": "span",
+        "logfire.msg": "INSERT INTO check…blobs (thread_id, … type, blob) VALUES (%s, %s, %s, %s, %s, %s)",
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.statement": "\n    INSERT INTO checkpoint_blobs (thread_id, checkpoint_ns, channel, version, type, blob)\n    VALUES (%s, %s, %s, %s, %s, %s)\n    ON CONFLICT (thread_id, checkpoint_ns, channel, version) DO NOTHING\n",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432
+      }
+    },
+    {
+      "name": "INSERT",
+      "label": "SQL INSERT INTO checkpoint_writes (thread_id, checkpoint_ns, checkpoint_id, ",
+      "span_id": "1279abbea59c730b",
+      "parent_id": "07d6775450e6c5aa",
+      "start": "2026-11-29T18:36:11.634946+00:00",
+      "duration_ms": 0.976,
+      "attributes": {
+        "logfire.span_type": "span",
+        "logfire.msg": "INSERT INTO chec…ites (thread_id, … type, blob) VALUES (%s, %s, %s,… %s, %s, %s)",
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.statement": "\n    INSERT INTO checkpoint_writes (thread_id, checkpoint_ns, checkpoint_id, task_id, task_path, idx, channel, type, blob)\n    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)\n    ON CONFLICT (thread_id, checkpoint_ns, checkpoint_id, task_id, idx) DO NOTHING\n",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432
+      }
+    },
+    {
+      "name": "INSERT",
+      "label": "SQL INSERT INTO checkpoints (thread_id, checkpoint_ns, checkpoint_id, parent",
+      "span_id": "b339dad71b8d1547",
+      "parent_id": "07d6775450e6c5aa",
+      "start": "2026-11-29T18:36:11.637350+00:00",
+      "duration_ms": 0.563,
+      "attributes": {
+        "logfire.span_type": "span",
+        "logfire.msg": "INSERT INTO check…oints (thread_id, …t, metadata) VALUES (%s, %s, %s, %s, %s, %s)",
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.statement": "\n    INSERT INTO checkpoints (thread_id, checkpoint_ns, checkpoint_id, parent_checkpoint_id, checkpoint, metadata)\n    VALUES (%s, %s, %s, %s, %s, %s)\n    ON CONFLICT (thread_id, checkpoint_ns, checkpoint_id)\n    DO UPDATE SET\n        checkpoint = EXCLUDED.checkpoint,\n        metadata = EXCLUDED.metadata;\n",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432
+      }
+    },
+    {
+      "name": "node: generate_estimate",
+      "label": "node: generate_estimate",
+      "span_id": "abf545004bbfc3f2",
+      "parent_id": "07d6775450e6c5aa",
+      "start": "2026-11-29T18:36:13.209400+00:00",
+      "duration_ms": 1.565,
+      "attributes": {
+        "code.filepath": "app\\graph\\nodes.py",
+        "code.function": "generate_estimate",
+        "code.lineno": 197,
+        "logfire.msg_template": "node: generate_estimate",
+        "logfire.msg": "node: generate_estimate",
+        "logfire.span_type": "span"
+      }
+    },
+    {
+      "name": "estimate generated",
+      "label": "estimate generated",
+      "span_id": "7e68a233f7c14eb0",
+      "parent_id": "abf545004bbfc3f2",
+      "start": "2026-11-29T18:36:13.210627+00:00",
+      "duration_ms": 0.0,
+      "attributes": {
+        "logfire.span_type": "log",
+        "logfire.level_num": 9,
+        "logfire.msg_template": "estimate generated",
+        "logfire.msg": "estimate generated",
+        "code.filepath": "app\\graph\\nodes.py",
+        "code.function": "generate_estimate",
+        "code.lineno": 206,
+        "summary": "total=310.5h (15,525 EUR) across 4 components; unbudgeted: Driver Mobile App, Analytics Dashboard",
+        "logfire.json_schema": "{\"type\":\"object\",\"properties\":{\"summary\":{}}}"
+      }
+    },
+    {
+      "name": "INSERT",
+      "label": "SQL INSERT INTO checkpoint_blobs (thread_id, checkpoint_ns, channel, version",
+      "span_id": "9b4093be0539d6f1",
+      "parent_id": "07d6775450e6c5aa",
+      "start": "2026-11-29T18:36:13.209917+00:00",
+      "duration_ms": 1.823,
+      "attributes": {
+        "logfire.span_type": "span",
+        "logfire.msg": "INSERT INTO check…blobs (thread_id, … type, blob) VALUES (%s, %s, %s, %s, %s, %s)",
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.statement": "\n    INSERT INTO checkpoint_blobs (thread_id, checkpoint_ns, channel, version, type, blob)\n    VALUES (%s, %s, %s, %s, %s, %s)\n    ON CONFLICT (thread_id, checkpoint_ns, channel, version) DO NOTHING\n",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432
+      }
+    },
+    {
+      "name": "INSERT",
+      "label": "SQL INSERT INTO checkpoints (thread_id, checkpoint_ns, checkpoint_id, parent",
+      "span_id": "23aaf732fe031143",
+      "parent_id": "07d6775450e6c5aa",
+      "start": "2026-11-29T18:36:13.212242+00:00",
+      "duration_ms": 1.604,
+      "attributes": {
+        "logfire.span_type": "span",
+        "logfire.msg": "INSERT INTO check…oints (thread_id, …t, metadata) VALUES (%s, %s, %s, %s, %s, %s)",
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.statement": "\n    INSERT INTO checkpoints (thread_id, checkpoint_ns, checkpoint_id, parent_checkpoint_id, checkpoint, metadata)\n    VALUES (%s, %s, %s, %s, %s, %s)\n    ON CONFLICT (thread_id, checkpoint_ns, checkpoint_id)\n    DO UPDATE SET\n        checkpoint = EXCLUDED.checkpoint,\n        metadata = EXCLUDED.metadata;\n",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432
+      }
+    },
+    {
+      "name": "INSERT",
+      "label": "SQL INSERT INTO checkpoint_writes (thread_id, checkpoint_ns, checkpoint_id, ",
+      "span_id": "48bad90448400252",
+      "parent_id": "07d6775450e6c5aa",
+      "start": "2026-11-29T18:36:13.214446+00:00",
+      "duration_ms": 0.605,
+      "attributes": {
+        "logfire.span_type": "span",
+        "logfire.msg": "INSERT INTO chec…ites (thread_id, … type, blob) VALUES (%s, %s, %s,… %s, %s, %s)",
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.statement": "\n    INSERT INTO checkpoint_writes (thread_id, checkpoint_ns, checkpoint_id, task_id, task_path, idx, channel, type, blob)\n    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)\n    ON CONFLICT (thread_id, checkpoint_ns, checkpoint_id, task_id, idx) DO NOTHING\n",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432
+      }
+    },
+    {
+      "name": "INSERT",
+      "label": "SQL INSERT INTO checkpoint_writes (thread_id, checkpoint_ns, checkpoint_id, ",
+      "span_id": "a4ba495b9aedc72f",
+      "parent_id": "07d6775450e6c5aa",
+      "start": "2026-11-29T18:36:13.218394+00:00",
+      "duration_ms": 0.446,
+      "attributes": {
+        "logfire.span_type": "span",
+        "logfire.msg": "INSERT INTO chec…ites (thread_id, … type, blob) VALUES (%s, %s, %s,… %s, %s, %s)",
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.statement": "\n    INSERT INTO checkpoint_writes (thread_id, checkpoint_ns, checkpoint_id, task_id, task_path, idx, channel, type, blob)\n    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)\n    ON CONFLICT (thread_id, checkpoint_ns, checkpoint_id, task_id, idx) DO NOTHING\n",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432
+      }
+    },
+    {
+      "name": "node: validate_and_consolidate",
+      "label": "node: validate_and_consolidate",
+      "span_id": "7df48118df2bcf61",
+      "parent_id": "07d6775450e6c5aa",
+      "start": "2026-11-29T18:36:13.220637+00:00",
+      "duration_ms": 0.843,
+      "attributes": {
+        "code.filepath": "app\\graph\\nodes.py",
+        "code.function": "validate_and_consolidate",
+        "code.lineno": 212,
+        "logfire.msg_template": "node: validate_and_consolidate",
+        "logfire.msg": "node: validate_and_consolidate",
+        "logfire.span_type": "span"
+      }
+    },
+    {
+      "name": "estimate validated",
+      "label": "estimate validated",
+      "span_id": "c85f282f16d52ec1",
+      "parent_id": "7df48118df2bcf61",
+      "start": "2026-11-29T18:36:13.221205+00:00",
+      "duration_ms": 0.0,
+      "attributes": {
+        "logfire.span_type": "log",
+        "logfire.level_num": 9,
+        "logfire.msg_template": "estimate validated",
+        "logfire.msg": "estimate validated",
+        "code.filepath": "app\\graph\\nodes.py",
+        "code.function": "validate_and_consolidate",
+        "code.lineno": 229,
+        "status": "needs_review",
+        "reasons": "[\"no comparable historical budget for: Driver Mobile App, Analytics Dashboard\"]",
+        "logfire.json_schema": "{\"type\":\"object\",\"properties\":{\"status\":{},\"reasons\":{\"type\":\"array\"}}}"
+      }
+    },
+    {
+      "name": "node: flag_for_review",
+      "label": "node: flag_for_review",
+      "span_id": "2f0f1e894dbf2b95",
+      "parent_id": "07d6775450e6c5aa",
+      "start": "2026-11-29T18:36:13.224647+00:00",
+      "duration_ms": 0.577,
+      "attributes": {
+        "code.filepath": "app\\graph\\nodes.py",
+        "code.function": "flag_for_review",
+        "code.lineno": 240,
+        "logfire.msg_template": "node: flag_for_review",
+        "logfire.msg": "node: flag_for_review",
+        "logfire.span_type": "span"
+      }
+    },
+    {
+      "name": "estimate flagged for review",
+      "label": "estimate flagged for review",
+      "span_id": "cda6967a28734329",
+      "parent_id": "2f0f1e894dbf2b95",
+      "start": "2026-11-29T18:36:13.225032+00:00",
+      "duration_ms": 0.0,
+      "attributes": {
+        "logfire.span_type": "log",
+        "logfire.level_num": 9,
+        "logfire.msg_template": "estimate flagged for review",
+        "logfire.msg": "estimate flagged for review",
+        "code.filepath": "app\\graph\\nodes.py",
+        "code.function": "flag_for_review",
+        "code.lineno": 243,
+        "reasons": 1,
+        "logfire.json_schema": "{\"type\":\"object\",\"properties\":{\"reasons\":{}}}"
+      }
+    },
+    {
+      "name": "INSERT",
+      "label": "SQL INSERT INTO checkpoint_writes (thread_id, checkpoint_ns, checkpoint_id, ",
+      "span_id": "1297a3492da7796e",
+      "parent_id": "07d6775450e6c5aa",
+      "start": "2026-11-29T18:36:13.225646+00:00",
+      "duration_ms": 0.521,
+      "attributes": {
+        "logfire.span_type": "span",
+        "logfire.msg": "INSERT INTO chec…ites (thread_id, … type, blob) VALUES (%s, %s, %s,… %s, %s, %s)",
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.statement": "\n    INSERT INTO checkpoint_writes (thread_id, checkpoint_ns, checkpoint_id, task_id, task_path, idx, channel, type, blob)\n    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)\n    ON CONFLICT (thread_id, checkpoint_ns, checkpoint_id, task_id, idx) DO NOTHING\n",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432
+      }
+    },
+    {
+      "name": "INSERT",
+      "label": "SQL INSERT INTO checkpoint_writes (thread_id, checkpoint_ns, checkpoint_id, ",
+      "span_id": "ea305bc91ba7e1a9",
+      "parent_id": "07d6775450e6c5aa",
+      "start": "2026-11-29T18:36:13.245587+00:00",
+      "duration_ms": 0.884,
+      "attributes": {
+        "logfire.span_type": "span",
+        "logfire.msg": "INSERT INTO chec…ites (thread_id, … type, blob) VALUES (%s, %s, %s,… %s, %s, %s)",
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.statement": "\n    INSERT INTO checkpoint_writes (thread_id, checkpoint_ns, checkpoint_id, task_id, task_path, idx, channel, type, blob)\n    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)\n    ON CONFLICT (thread_id, checkpoint_ns, checkpoint_id, task_id, idx) DO NOTHING\n",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432
+      }
+    },
+    {
+      "name": "INSERT",
+      "label": "SQL INSERT INTO checkpoint_blobs (thread_id, checkpoint_ns, channel, version",
+      "span_id": "4a24f21a526ecdf1",
+      "parent_id": "07d6775450e6c5aa",
+      "start": "2026-11-29T18:36:13.259655+00:00",
+      "duration_ms": 0.426,
+      "attributes": {
+        "logfire.span_type": "span",
+        "logfire.msg": "INSERT INTO check…blobs (thread_id, … type, blob) VALUES (%s, %s, %s, %s, %s, %s)",
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.statement": "\n    INSERT INTO checkpoint_blobs (thread_id, checkpoint_ns, channel, version, type, blob)\n    VALUES (%s, %s, %s, %s, %s, %s)\n    ON CONFLICT (thread_id, checkpoint_ns, channel, version) DO NOTHING\n",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432
+      }
+    },
+    {
+      "name": "INSERT",
+      "label": "SQL INSERT INTO checkpoints (thread_id, checkpoint_ns, checkpoint_id, parent",
+      "span_id": "4b985f66a2d34a84",
+      "parent_id": "07d6775450e6c5aa",
+      "start": "2026-11-29T18:36:13.260371+00:00",
+      "duration_ms": 0.436,
+      "attributes": {
+        "logfire.span_type": "span",
+        "logfire.msg": "INSERT INTO check…oints (thread_id, …t, metadata) VALUES (%s, %s, %s, %s, %s, %s)",
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.statement": "\n    INSERT INTO checkpoints (thread_id, checkpoint_ns, checkpoint_id, parent_checkpoint_id, checkpoint, metadata)\n    VALUES (%s, %s, %s, %s, %s, %s)\n    ON CONFLICT (thread_id, checkpoint_ns, checkpoint_id)\n    DO UPDATE SET\n        checkpoint = EXCLUDED.checkpoint,\n        metadata = EXCLUDED.metadata;\n",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432
+      }
+    },
+    {
+      "name": "INSERT",
+      "label": "SQL INSERT INTO checkpoint_blobs (thread_id, checkpoint_ns, channel, version",
+      "span_id": "7ad268ffe65f5dcc",
+      "parent_id": "07d6775450e6c5aa",
+      "start": "2026-11-29T18:36:13.306630+00:00",
+      "duration_ms": 0.257,
+      "attributes": {
+        "logfire.span_type": "span",
+        "logfire.msg": "INSERT INTO check…blobs (thread_id, … type, blob) VALUES (%s, %s, %s, %s, %s, %s)",
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.statement": "\n    INSERT INTO checkpoint_blobs (thread_id, checkpoint_ns, channel, version, type, blob)\n    VALUES (%s, %s, %s, %s, %s, %s)\n    ON CONFLICT (thread_id, checkpoint_ns, channel, version) DO NOTHING\n",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432
+      }
+    },
+    {
+      "name": "INSERT",
+      "label": "SQL INSERT INTO checkpoints (thread_id, checkpoint_ns, checkpoint_id, parent",
+      "span_id": "b9f49ed3c415ed6c",
+      "parent_id": "07d6775450e6c5aa",
+      "start": "2026-11-29T18:36:13.307086+00:00",
+      "duration_ms": 0.302,
+      "attributes": {
+        "logfire.span_type": "span",
+        "logfire.msg": "INSERT INTO check…oints (thread_id, …t, metadata) VALUES (%s, %s, %s, %s, %s, %s)",
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.statement": "\n    INSERT INTO checkpoints (thread_id, checkpoint_ns, checkpoint_id, parent_checkpoint_id, checkpoint, metadata)\n    VALUES (%s, %s, %s, %s, %s, %s)\n    ON CONFLICT (thread_id, checkpoint_ns, checkpoint_id)\n    DO UPDATE SET\n        checkpoint = EXCLUDED.checkpoint,\n        metadata = EXCLUDED.metadata;\n",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432
+      }
+    },
+    {
+      "name": "INSERT",
+      "label": "SQL INSERT INTO checkpoints (thread_id, checkpoint_ns, checkpoint_id, parent",
+      "span_id": "2e3134d491a42f8d",
+      "parent_id": "07d6775450e6c5aa",
+      "start": "2026-11-29T18:36:13.350089+00:00",
+      "duration_ms": 0.36,
+      "attributes": {
+        "logfire.span_type": "span",
+        "logfire.msg": "INSERT INTO check…oints (thread_id, …t, metadata) VALUES (%s, %s, %s, %s, %s, %s)",
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.statement": "\n    INSERT INTO checkpoints (thread_id, checkpoint_ns, checkpoint_id, parent_checkpoint_id, checkpoint, metadata)\n    VALUES (%s, %s, %s, %s, %s, %s)\n    ON CONFLICT (thread_id, checkpoint_ns, checkpoint_id)\n    DO UPDATE SET\n        checkpoint = EXCLUDED.checkpoint,\n        metadata = EXCLUDED.metadata;\n",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432
+      }
+    },
+    {
+      "name": "ROLLBACK;",
+      "label": "SQL ROLLBACK;",
+      "span_id": "580a3a9dcf830bdd",
+      "parent_id": "c9c8fc25ed1a812c",
+      "start": "2026-11-29T18:36:13.396445+00:00",
+      "duration_ms": 1.128,
+      "attributes": {
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432,
+        "net.transport": "ip_tcp",
+        "db.statement": "ROLLBACK;",
+        "logfire.span_type": "span",
+        "logfire.msg": "ROLLBACK;"
+      }
+    },
+    {
+      "name": "GET /api/v1/estimate/graph/{estimation_id}",
+      "label": "GET /api/v1/estimate/graph/bc0ac92ac2ff43468c1e356087a1e9b6",
+      "span_id": "f67db05cd1861088",
+      "parent_id": null,
+      "start": "2026-11-29T18:36:13.398916+00:00",
+      "duration_ms": 6.235,
+      "attributes": {
+        "logfire.span_type": "span",
+        "logfire.msg": "GET /api/v1/estimate/graph/bc0ac92ac2ff43468c1e356087a1e9b6",
+        "http.scheme": "http",
+        "http.host": "ai-service:None",
+        "http.flavor": "1.1",
+        "http.target": "/api/v1/estimate/graph/bc0ac92ac2ff43468c1e356087a1e9b6",
+        "http.url": "http://ai-service/api/v1/estimate/graph/bc0ac92ac2ff43468c1e356087a1e9b6",
+        "http.method": "GET",
+        "http.server_name": "ai-service",
+        "http.user_agent": "python-httpx/0.28.1",
+        "net.peer.ip": "127.0.0.1",
+        "net.peer.port": 123,
+        "http.route": "/api/v1/estimate/graph/{estimation_id}",
+        "fastapi.route.name": "get_graph_estimate",
+        "fastapi.route.operation_id": "null",
+        "fastapi.arguments.start_timestamp": "2026-11-29T18:36:13.399748Z",
+        "fastapi.arguments.end_timestamp": "2026-11-29T18:36:13.399931Z",
+        "fastapi.arguments.values": "{\"estimation_id\":\"bc0ac92ac2ff43468c1e356087a1e9b6\"}",
+        "fastapi.arguments.errors": "[]",
+        "logfire.json_schema": "{\"type\":\"object\",\"properties\":{\"fastapi.route.name\":{},\"fastapi.route.operation_id\":{\"type\":\"null\"},\"fastapi.arguments.values\":{\"type\":\"object\"},\"fastapi.arguments.errors\":{\"type\":\"array\"}}}",
+        "fastapi.endpoint_function.start_timestamp": "2026-11-29T18:36:13.400081Z",
+        "fastapi.endpoint_function.end_timestamp": "2026-11-29T18:36:13.404517Z",
+        "http.status_code": 200
+      }
+    },
+    {
+      "name": "select",
+      "label": "SQL select thread_id, checkpoint, checkpoint_ns, checkpoint_id, parent_check",
+      "span_id": "e03ce151ca7499e1",
+      "parent_id": "f67db05cd1861088",
+      "start": "2026-11-29T18:36:13.400236+00:00",
+      "duration_ms": 3.487,
+      "attributes": {
+        "logfire.span_type": "span",
+        "logfire.msg": "SELECT thread_id,… bl.blob]) FROM jsonb_…xt JOIN check…blobs ON … WHERE … LIMIT 1",
+        "db.system": "postgresql",
+        "db.name": "estimator_s10",
+        "db.statement": "\nselect\n    thread_id,\n    checkpoint,\n    checkpoint_ns,\n    checkpoint_id,\n    parent_checkpoint_id,\n    metadata,\n    (\n        select array_agg(array[bl.channel::bytea, bl.type::bytea, bl.blob])\n        from jsonb_each_text(checkpoint -> 'channel_versions')\n        inner join checkpoint_blobs bl\n            on bl.thread_id = checkpoints.thread_id\n            and bl.checkpoint_ns = checkpoints.checkpoint_ns\n            and bl.channel = jsonb_each_text.key\n            and bl.version = jsonb_each_text.value\n    ) as channel_values,\n    (\n        select\n        array_agg(array[cw.task_id::text::bytea, cw.channel::bytea, cw.type::bytea, cw.blob, convert_to(cw.task_path, 'UTF8'), cw.idx::text::bytea])\n        from checkpoint_writes cw\n        where cw.thread_id = checkpoints.thread_id\n            and cw.checkpoint_ns = checkpoints.checkpoint_ns\n            and cw.checkpoint_id = checkpoints.checkpoint_id\n    ) as pending_writes\nfrom checkpoints WHERE thread_id = %s AND checkpoint_ns = %s ORDER BY checkpoint_id DESC LIMIT 1",
+        "db.user": "estimator",
+        "net.peer.name": "localhost",
+        "net.peer.port": 5432
+      }
+    }
+  ]
+}
