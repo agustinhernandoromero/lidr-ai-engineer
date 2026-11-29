@@ -66,6 +66,8 @@ uvicorn_pid.txt
 
 # Notas y capturas de trabajo personales — no van al repo del curso.
 docs/
+# Capturas y registros del MCP de Playwright.
+.playwright-mcp/
 
 # PDFs del estrés (se regeneran con evals/stress/fixtures/build_pdfs.py)
 evals/stress/fixtures/*.pdf

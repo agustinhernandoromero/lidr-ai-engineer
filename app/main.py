@@ -13,9 +13,11 @@ from app.config import get_settings
 from app.db.session import dispose_engine
 from app.embedding_pipeline.router import router as embeddings_router
 from app.embedding_pipeline.search import router as search_router
-from app.observability import configure_logging
+from app.graph.checkpointer import graph_runtime
+from app.observability import configure_logging, configure_tracing
 from app.routers.agent import router as agent_router
 from app.routers.estimations import router as estimations_router
+from app.routers.graph import router as graph_router
 from app.routers.sessions import router as sessions_router
 
 settings = get_settings()
@@ -29,6 +31,7 @@ async def lifespan(_: FastAPI):
     yield
     # Cierra las conexiones a Postgres al apagar el servicio.
     await dispose_engine()
+    await graph_runtime.close()
 
 
 app = FastAPI(
@@ -43,6 +46,7 @@ app = FastAPI(
     redoc_url="/redoc",
     lifespan=lifespan,
 )
+configure_tracing(app)
 
 # CORS middleware for development
 app.add_middleware(
@@ -80,6 +84,7 @@ async def log_requests(request: Request, call_next):
 # Include API Routers
 app.include_router(estimations_router, prefix="/api/v1")
 app.include_router(agent_router, prefix="/api/v1")
+app.include_router(graph_router, prefix="/api/v1")
 app.include_router(sessions_router, prefix="/api/v1")
 app.include_router(embeddings_router, prefix="/embeddings")
 app.include_router(search_router, prefix="/search")

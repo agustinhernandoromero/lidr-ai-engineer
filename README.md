@@ -3,11 +3,111 @@
 Servicio FastAPI que convierte una descripción de proyecto en una estimación técnica,
 con prompts versionados en Jinja2 y un contrato tipado con el cliente.
 
-> **Esta rama es la entrega del ejercicio previo a la sesión 12**: un agente de estimación
-> construido a mano, sin framework, que descompone la transcripción en componentes, busca
-> presupuestos para cada uno y calcula la estimación con dos herramientas.
-> Lo nuevo está justo debajo; la generación con citas de la sesión 11, la instalación, la
-> ejecución, los tests y lo construido en sesiones anteriores, a continuación.
+> **Esta rama es la entrega del ejercicio previo a la sesión 13**: el flujo de estimación
+> reexpresado como un grafo de LangGraph dentro del servicio IA, con estado tipado, checkpoints
+> en Postgres después de cada nodo y una traza de Logfire con un span por nodo.
+> Lo nuevo está justo debajo; el agente de la sesión 12, la instalación, la ejecución, los tests
+> y lo construido en sesiones anteriores, a continuación.
+
+## Sesión 13: el flujo de estimación como grafo de LangGraph
+
+El agente de la sesión 12 decide en cada vuelta qué herramienta llamar. Aquí el mismo flujo pasa
+a ser un grafo explícito (`StateGraph`): cinco nodos con una responsabilidad cada uno, un estado
+tipado que todos leen y actualizan, y aristas que dicen qué va después de qué. El contrato no
+cambia: el servicio recibe una transcripción y devuelve una estimación estructurada con su
+`status`.
+
+```
+START → extract_requirements → classify_components → search_budgets → generate_estimate
+      → validate_and_consolidate ── validated ─────────────────────────▶ END
+                                 └─ needs_review → flag_for_review ────▶ END
+```
+
+| Nodo | Qué hace |
+|---|---|
+| `extract_requirements` | Una llamada al LLM con salida JSON por esquema: los requisitos de la transcripción, una frase en inglés cada uno |
+| `classify_components` | Una llamada al LLM: agrupa los requisitos en componentes con categoría y una consulta en inglés para la búsqueda |
+| `search_budgets` | Una búsqueda por componente, una detrás de otra, con la herramienta `search_budgets` de la sesión 12. Una búsqueda que falla queda anotada en `errors` y el flujo sigue |
+| `generate_estimate` | `calculate_estimate` de la sesión 12 (mediana más un 15 %) con las referencias a distancia coseno de 0,36 o menos |
+| `validate_and_consolidate` | Determinista: `validated` si todos los componentes tienen referencias, el total es mayor que 0 y no hubo errores; si no, `needs_review` con los motivos |
+| `flag_for_review` | Final de la rama `needs_review` (arista condicional): la nota para quien revisa la estimación |
+
+**Estado.** `EstimationState` es un `TypedDict`. `budget_matches`, `errors` y `llm_calls` son
+acumuladores (`Annotated[list, operator.add]`); el resto se sobrescribe. Guarda datos ya
+destilados (ids, horas, distancias), porque se serializa en cada checkpoint. El cliente de
+Anthropic y la búsqueda llegan a los nodos como `context` de LangGraph, fuera del estado.
+
+**Persistencia.** `AsyncPostgresSaver` sobre el mismo Postgres de pgvector, en su propio esquema
+`langgraph` (fuera de las tablas que compara Alembic). El `estimation_id` de cada ejecución es su
+`thread_id`, y `GET /api/v1/estimate/graph/{estimation_id}` lee la ejecución desde el checkpoint.
+Si un nodo falla, el estado de los nodos terminados queda guardado. En Windows, psycopg no funciona
+con el bucle Proactor: uvicorn con `--reload` (que ya usa el Selector) o con
+`--loop asyncio:SelectorEventLoop`.
+
+**Observabilidad.** Logfire sobre OpenTelemetry con `send_to_logfire=False`: no sale nada del
+proceso. Instrumenta FastAPI, asyncpg (búsqueda), psycopg (checkpointer), httpx (embeddings de
+Gemini) y Anthropic. El span `graph run {thread_id}` lleva `status` y `llm_cost_usd`, y debajo hay
+un span por nodo.
+
+Con Postgres de `docker compose` y el corpus del curso cargado:
+
+```bash
+DATABASE_URL=postgresql+asyncpg://estimator:estimator@localhost:5432/estimator_s10 \
+    python scripts/run_graph_s13.py data/course/session-12/sample_transcript_complex.txt   # traza en reports/
+curl -X POST localhost:8000/api/v1/estimate/graph \
+     -H "Content-Type: application/json" -d '{"transcript": "..."}'                    # estimación + status
+curl localhost:8000/api/v1/estimate/graph/<estimation_id>                              # la misma, desde Postgres
+```
+
+En el cliente Streamlit, la pestaña **Grafo LangGraph (sesión 13)** lanza una estimación o carga
+una guardada por su `estimation_id`, y muestra el estado, el camino que siguió el grafo y el
+desglose por componente.
+
+| Pieza | Qué hace |
+|---|---|
+| `app/graph/state.py` | `EstimationState` con sus reductores y `GraphContext` (dependencias de la ejecución) |
+| `app/graph/nodes.py` | Los nodos, la función de enrutado y los prompts (`graph-v1`) |
+| `app/graph/build.py` | Nodos, aristas y arista condicional; compila con el checkpointer |
+| `app/graph/checkpointer.py` | Pool de psycopg, esquema `langgraph` y `setup()`; se abre en la primera petición |
+| `app/graph/trace.py` | Recoge los spans en memoria y los escribe como traza legible |
+| `app/graph/view.py` | Lo que enseña la pestaña de Streamlit: camino recorrido, diagrama y filas |
+| `app/routers/graph.py` | `POST /api/v1/estimate/graph` y `GET /api/v1/estimate/graph/{estimation_id}` |
+| `app/observability.py` | `configure_tracing`: Logfire y las instrumentaciones |
+| `scripts/run_graph_s13.py` | Petición dentro del proceso, lectura desde Postgres y traza en `reports/` (`.txt` y `.json`) |
+
+**Resultado** con `sample_transcript_complex.txt` (Sonnet 5.5, effort medium): `needs_review`,
+2 llamadas, 2.966 tokens de entrada y 843 de salida, 0,0144 $. La lectura desde Postgres devuelve
+el mismo resultado. Traza completa en
+[`reports/s13_graph_trace_sample_transcript_complex_claude-sonnet-5-5.txt`](reports/s13_graph_trace_sample_transcript_complex_claude-sonnet-5-5.txt).
+
+| Componente | Referencias | Horas | Euros |
+|---|---|---|---|
+| Backend de negocio y API | 5 | 207,0 | 10.350 |
+| Integración con SAP | 2 | 103,5 | 5.175 |
+| App móvil de repartidores | 0 | sin presupuesto | sin presupuesto |
+| Panel de analítica | 0 | sin presupuesto | sin presupuesto |
+| **Total (parcial)** | | **310,5** | **15.525** |
+
+| Nodo | ms | % de la ejecución |
+|---|---|---|
+| `extract_requirements` | 5.248 | 50,7 |
+| `classify_components` | 3.293 | 31,8 |
+| `search_budgets` (4 búsquedas en serie) | 1.570 | 15,2 |
+| `generate_estimate`, `validate_and_consolidate`, `flag_for_review` | 3 | 0,0 |
+| Checkpointer entre nodos (22 consultas) | 31 | 0,3 |
+| **Ejecución completa** | **10.344** | **100** |
+
+Las dos llamadas al LLM son el 82,5 % del tiempo. `search_budgets` hace cuatro búsquedas
+independientes en serie (unos 0,3 s de embedding y 50 ms de SQL cada una). Escribir los
+checkpoints cuesta 31 ms en total, porque el estado es pequeño. Frente al agente de la sesión 12
+(4 llamadas, 0,078 $), el grafo hace 2 llamadas y cuesta un 82 % menos, pero pierde el criterio
+del modelo sobre las referencias. El umbral fijo de 0,36 acepta para SAP dos componentes a 0,346 y
+0,356, y deja el panel de analítica sin presupuesto porque su mejor referencia (`DASH-004`) está a
+0,362. La validación lo marca `needs_review` con el motivo.
+
+El esqueleto del curso usa la Responses API de OpenAI y `instrument_httpx`. Como en la sesión 12,
+los nodos llaman a la Messages API de Anthropic. `anthropic` 1.x va sobre `httpx2`, así que las
+llamadas a Claude se trazan con `instrument_anthropic` en lugar de `instrument_httpx`.
 
 ## Sesión 12: agente de estimación construido a mano
 
@@ -79,7 +179,9 @@ El enunciado pide la Responses API de OpenAI con `gpt-5`. Sin saldo en OpenAI, e
 Messages API de Anthropic: `tool_use` y `tool_result` en lugar de `function_call` y
 `function_call_output`, y el razonamiento sale de los bloques `thinking` resumidos.
 
-## Sesión 11: generación - calidad - evaluación con RAGAS
+## Sesiones anteriores
+
+### Sesión 11: generación - calidad - evaluación con RAGAS
 
 Conecta la recuperación de la sesión 10 (híbrida, sin reranking) con el LLM. El estimador recibe
 los 5 chunks recuperados, cada uno con su id (`<presupuesto>::<componente>`), y devuelve un JSON en
@@ -131,8 +233,6 @@ los AGV no entra en el top 5 (lo desplazan tres de la app de reparto), el modelo
 como insuficiente y el recall cae a 0,40. Context precision depende del juez (`gemini-3.5-flash-lite`
 y Haiku dan 0 a chunks que cubren un solo componente; `gemini-3.5-flash`, 1) y mide el orden, no
 la proporción: q05 saca 1,00 con 3 de sus 5 chunks irrelevantes.
-
-## Sesiones anteriores
 
 ### Sesión 10: búsqueda híbrida y reranking
 
@@ -410,11 +510,15 @@ app/
 ├── main.py                  # FastAPI + structlog + middleware de request_id
 ├── config.py                # Settings (pydantic-settings, .env)
 ├── schemas.py               # Contrato tipado cliente ↔ servicio
-├── observability.py         # Configuración de structlog
+├── observability.py         # structlog y trazas de Logfire (sesión 13)
 ├── dependencies.py          # Singletons: caché, LLM, sesiones y caché del turno 1
 ├── routers/
 │   ├── estimations.py       # POST /estimate, POST /estimate/stream, GET /prompt-versions
+│   ├── agent.py             # POST /estimate/agent (sesión 12)
+│   ├── graph.py             # POST /estimate/graph, GET /estimate/graph/{id} (sesión 13)
 │   └── sessions.py          # POST /sessions, GET /sessions/{id}, POST /sessions/{id}/estimate(-acb)
+├── agent/                   # Sesión 12: tools · loop · trace · schemas
+├── graph/                   # Sesión 13: state · nodes · build · checkpointer · trace · view
 ├── guardrails/
 │   ├── input.py             # inyección, datos personales y moderación → 400
 │   └── output.py            # "Fuera de alcance:" sin gastar un reintento
@@ -482,7 +586,7 @@ evals/
     ├── report.py            # results.csv + reading.md → REPORT.md
     ├── fixtures/build_pdfs.py # PDFs sintéticos con marcadores (no se versionan)
     └── REPORT.md · results.csv · reading.md   # entregables
-streamlit_app.py             # Cliente: formulario · conversación (sesión 05) · chat
+streamlit_app.py             # Cliente: formulario · conversación (sesión 05) · chat · grafo (sesión 13)
 tests/                       # Tests de template, sesiones, adjuntos, memoria y servicio
 Dockerfile · docker-compose.yml # Servicio IA + Redis + Postgres en contenedores
 ```
