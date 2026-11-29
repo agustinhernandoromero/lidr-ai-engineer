@@ -1,6 +1,6 @@
 """Cliente Streamlit del estimador de software.
 
-Tres modos:
+Cuatro modos:
 
 - **Formulario** (sesión 04): formulario tipado que construye un ``EstimationRequest``
   y hace ``POST /estimate`` contra el servicio IA. El prompt se renderiza en el
@@ -10,13 +10,18 @@ Tres modos:
   con el ``project_metadata`` (memoria) separado del historial.
 - **Chat** (sesión 03): chat conversacional con streaming, que llama al LLM
   directamente con el system prompt CAG. Se conserva para no perder la entrega anterior.
+- **Grafo LangGraph** (sesión 13): ``POST /estimate/graph`` para una estimación nueva o
+  ``GET /estimate/graph/{estimation_id}`` para leer una ejecución guardada en Postgres;
+  muestra el estado, el camino que siguió el grafo y el desglose por componente.
 
 Ejecutar desde la raíz del proyecto:
 
     uv run streamlit run streamlit_app.py
 """
 
+import json
 import time
+from pathlib import Path
 
 import requests
 import streamlit as st
@@ -24,12 +29,18 @@ from anthropic import Anthropic
 
 from app.config import get_settings
 from app.context.examples import ESTIMATION_EXAMPLES
+from app.graph.view import component_rows, es_number, graph_dot
 from app.prompts.loader import available_versions
 from app.schemas import DetailLevel, OutputFormat, ProjectType
 from app.services.llm_service import build_cag_system_prompt
 
 MAX_TOKENS = 4000
 REQUEST_TIMEOUT = 180
+GRAPH_TIMEOUT = 300  # two model calls plus one search per component
+
+ROOT = Path(__file__).resolve().parent
+GRAPH_SAMPLE_TRANSCRIPT = ROOT / "data" / "course" / "session-12" / "sample_transcript_complex.txt"
+GRAPH_TRACE_REPORT = ROOT / "reports" / "s13_graph_trace_sample_transcript_complex_claude-sonnet-5-5.json"
 
 PROJECT_TYPE_LABELS = {
     ProjectType.WEB_SAAS: "SaaS web",
@@ -79,6 +90,8 @@ if "conv_notice" not in st.session_state:
 # vacían; los selectores conservan su valor entre turnos.
 if "conv_form_nonce" not in st.session_state:
     st.session_state.conv_form_nonce = 0
+if "graph_result" not in st.session_state:
+    st.session_state.graph_result = None
 
 
 def create_session(base_url: str) -> str | None:
@@ -224,8 +237,13 @@ with st.sidebar:
 
 st.title("🧮 Estimador de Software")
 
-tab_form, tab_conv, tab_chat = st.tabs(
-    ["Formulario tipado", "Estimación conversacional (sesión 06)", "Chat libre (sesión 03)"]
+tab_form, tab_conv, tab_chat, tab_graph = st.tabs(
+    [
+        "Formulario tipado",
+        "Estimación conversacional (sesión 06)",
+        "Chat libre (sesión 03)",
+        "Grafo LangGraph (sesión 13)",
+    ]
 )
 
 
@@ -566,3 +584,167 @@ with tab_chat:
                 "Tiempo": f"{elapsed:.2f} s",
             }
             st.rerun()
+
+
+# --------------------------------------------------------------------------- #
+# Grafo LangGraph (sesión 13): ejecución nueva o lectura desde el checkpointer
+# --------------------------------------------------------------------------- #
+
+
+def delivered_run_id() -> str:
+    """estimation_id de la ejecución de la traza entregada, si el informe está en reports/."""
+    try:
+        return json.loads(GRAPH_TRACE_REPORT.read_text(encoding="utf-8"))["result"]["estimation_id"]
+    except (OSError, ValueError, KeyError):
+        return ""
+
+
+def call_graph_api(method: str, url: str, **kwargs) -> dict | None:
+    try:
+        response = requests.request(method, url, timeout=GRAPH_TIMEOUT, **kwargs)
+        response.raise_for_status()
+        return response.json()
+    except requests.exceptions.ConnectionError:
+        st.error(
+            f"No se pudo conectar con el servicio en {api_base_url}. Levántalo con "
+            "`.venv\\Scripts\\python -m uvicorn app.main:app --reload`."
+        )
+    except requests.exceptions.HTTPError as exc:
+        show_http_error(exc)
+        if exc.response.status_code == 404:
+            st.caption(
+                "El servicio busca la ejecución en la base de datos de su DATABASE_URL: "
+                "tiene que ser la misma en la que se guardó (estimator_s10 para la traza entregada)."
+            )
+    except Exception as exc:  # noqa: BLE001
+        st.error(f"Error inesperado: {exc}")
+    return None
+
+
+def render_graph_result(result: dict) -> None:
+    status = result.get("status")
+    estimate = result.get("estimate") or {}
+    usage = result.get("usage") or {}
+
+    head, ident = st.columns([1, 3], vertical_alignment="center")
+    with head:
+        if status == "validated":
+            st.badge("validated", icon=":material/check_circle:", color="green")
+        elif status == "needs_review":
+            st.badge("needs_review", icon=":material/warning:", color="orange")
+        else:
+            st.badge("sin terminar", icon=":material/pending:", color="gray")
+    ident.caption(f"estimation_id (= thread_id del checkpointer): `{result['estimation_id']}`")
+
+    if result.get("review_note"):
+        st.warning(result["review_note"], icon=":material/rate_review:")
+    for error in result.get("errors", []):
+        st.error(error)
+    if result.get("pending_nodes"):
+        st.info(
+            f"La ejecución se detuvo antes de `{result['pending_nodes'][0]}`: "
+            "el estado de los nodos terminados está guardado en Postgres."
+        )
+
+    components = estimate.get("components", [])
+    budgeted = sum(not item["unbudgeted"] for item in components)
+    m1, m2, m3, m4 = st.columns(4)
+    m1.metric("Horas", es_number(estimate["total_hours"], 1) if estimate else "—", border=True)
+    m2.metric("Euros", f"{es_number(estimate['total_eur'])} €" if estimate else "—", border=True)
+    m3.metric(
+        "Componentes con histórico",
+        f"{budgeted} / {len(result.get('components', []))}",
+        help=f"Referencias a distancia ≤ {estimate.get('match_distance_max', '—')} cuentan; el resto no.",
+        border=True,
+    )
+    m4.metric(
+        "Coste del modelo",
+        f"{es_number(usage.get('cost_usd', 0), 4)} $",
+        help=(
+            f"{usage.get('llm_calls', 0)} llamadas · {es_number(usage.get('input_tokens', 0))} tokens de entrada · "
+            f"{es_number(usage.get('output_tokens', 0))} de salida"
+        ),
+        border=True,
+    )
+
+    st.markdown("**Camino del grafo en esta ejecución**")
+    st.graphviz_chart(graph_dot(result), width="stretch")
+    st.caption(
+        "Azul: nodos ejecutados · naranja: revisión humana pendiente · rojo: nodo en el que se detuvo · "
+        "discontinuo: arista condicional del Nivel 3."
+    )
+
+    st.markdown("**Desglose por componente**")
+    rows = [
+        {
+            **row,
+            "Horas": "—" if row["Horas"] is None else es_number(row["Horas"], 1),
+            "Euros": "—" if row["Euros"] is None else f"{es_number(row['Euros'])} €",
+        }
+        for row in component_rows(result)
+    ]
+    st.dataframe(
+        rows,
+        hide_index=True,
+        column_config={
+            "IDs de referencia": st.column_config.TextColumn(width="large"),
+            "Consulta de búsqueda": st.column_config.TextColumn(width="large"),
+        },
+    )
+
+    with st.expander(f"Requisitos extraídos ({len(result.get('requirements', []))})"):
+        for number, requirement in enumerate(result.get("requirements", []), start=1):
+            st.markdown(f"{number}. {requirement}")
+    with st.expander("Llamadas al modelo"):
+        st.dataframe(result.get("llm_calls", []), hide_index=True)
+    with st.expander("Respuesta completa del servicio (JSON)"):
+        st.json(result, expanded=False)
+    st.caption(
+        "La latencia por nodo y el árbol de spans están en la traza Logfire "
+        "(`scripts/run_graph_s13.py` → `reports/s13_graph_trace_*.txt`)."
+    )
+
+
+with tab_graph:
+    st.caption(
+        "El flujo de estimación como grafo LangGraph: extracción de requisitos, componentes, "
+        "búsqueda de presupuestos, estimación y validación. El estado se guarda en Postgres "
+        "tras cada nodo, bajo el `estimation_id` de la ejecución."
+    )
+    graph_url = f"{api_base_url.rstrip('/')}/estimate/graph"
+    source = st.radio(
+        "Origen",
+        ["Cargar una ejecución guardada", "Nueva estimación"],
+        horizontal=True,
+        label_visibility="collapsed",
+        key="graph_source",
+    )
+
+    if source == "Cargar una ejecución guardada":
+        with st.form("graph_load"):
+            estimation_id = st.text_input(
+                "estimation_id",
+                value=delivered_run_id(),
+                help="Por defecto, la ejecución de la traza entregada en reports/.",
+            )
+            load = st.form_submit_button("Cargar desde Postgres (sin coste)")
+        if load and estimation_id.strip():
+            with st.spinner("Leyendo el checkpoint..."):
+                st.session_state.graph_result = call_graph_api("GET", f"{graph_url}/{estimation_id.strip()}")
+    else:
+        with st.form("graph_new"):
+            sample = GRAPH_SAMPLE_TRANSCRIPT.read_text(encoding="utf-8") if GRAPH_SAMPLE_TRANSCRIPT.exists() else ""
+            transcript = st.text_area("Transcripción de la reunión", value=sample, height=260)
+            run = st.form_submit_button(
+                "Estimar con el grafo", type="primary", help="Dos llamadas al modelo: unos céntimos por ejecución."
+            )
+        if run:
+            if len(transcript.strip()) < 20:
+                st.error("La transcripción debe tener al menos 20 caracteres.")
+            else:
+                with st.spinner("Ejecutando el grafo (dos llamadas al modelo y una búsqueda por componente)..."):
+                    st.session_state.graph_result = call_graph_api("POST", graph_url, json={"transcript": transcript})
+
+    if st.session_state.graph_result:
+        st.divider()
+        render_graph_result(st.session_state.graph_result)
