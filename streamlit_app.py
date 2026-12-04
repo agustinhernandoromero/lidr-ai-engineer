@@ -30,6 +30,7 @@ from anthropic import Anthropic
 from app.config import get_settings
 from app.context.examples import ESTIMATION_EXAMPLES
 from app.graph.view import component_rows, es_number, graph_dot
+from app.multiagent import view as multiagent_view
 from app.prompts.loader import available_versions
 from app.schemas import DetailLevel, OutputFormat, ProjectType
 from app.services.llm_service import build_cag_system_prompt
@@ -92,6 +93,8 @@ if "conv_form_nonce" not in st.session_state:
     st.session_state.conv_form_nonce = 0
 if "graph_result" not in st.session_state:
     st.session_state.graph_result = None
+if "multiagent_result" not in st.session_state:
+    st.session_state.multiagent_result = None
 
 
 def create_session(base_url: str) -> str | None:
@@ -237,12 +240,13 @@ with st.sidebar:
 
 st.title("🧮 Estimador de Software")
 
-tab_form, tab_conv, tab_chat, tab_graph = st.tabs(
+tab_form, tab_conv, tab_chat, tab_graph, tab_multiagent = st.tabs(
     [
         "Formulario tipado",
         "Estimación conversacional (sesión 06)",
         "Chat libre (sesión 03)",
         "Grafo LangGraph (sesión 13)",
+        "Multi-agente (sesión 14)",
     ]
 )
 
@@ -748,3 +752,267 @@ with tab_graph:
     if st.session_state.graph_result:
         st.divider()
         render_graph_result(st.session_state.graph_result)
+
+
+# --------------------------------------------------------------------------- #
+# Multi-agente (sesión 14): supervisor, agentes especialistas y revisión humana
+# --------------------------------------------------------------------------- #
+
+MULTIAGENT_SAMPLES = {
+    "Caso límite del curso": ROOT / "data" / "course" / "session-14" / "sample_transcript_edge_case.txt",
+    "Caso normal del curso": ROOT / "data" / "course" / "session-14" / "sample_transcript_happy_path.txt",
+    "Texto libre": None,
+}
+MULTIAGENT_BADGES = {
+    "validated": (":material/check_circle:", "green"),
+    "awaiting_human_review": (":material/rate_review:", "orange"),
+    "approved": (":material/verified:", "green"),
+    "adjusted": (":material/edit:", "blue"),
+    "rejected": (":material/block:", "red"),
+    "failed": (":material/error:", "red"),
+}
+REVIEW_ACTIONS = {"approve": "Aprobar", "adjust": "Ajustar horas", "reject": "Rechazar"}
+
+
+def delivered_multiagent_id() -> str:
+    """estimation_id de la traza S14 más reciente en reports/ (sin la de --violate), si hay alguna."""
+    return multiagent_view.delivered_trace_id((ROOT / "reports").glob("s14_multiagent_trace_*.json"))
+
+
+def call_multiagent_api(method: str, url: str, *, conflict: str, **kwargs) -> dict | None:
+    """Como call_graph_api, pero un 409 se explica con `conflict` en lugar de como un error."""
+    try:
+        response = requests.request(method, url, timeout=GRAPH_TIMEOUT, **kwargs)
+        if response.status_code == 409:
+            st.info(conflict, icon=":material/info:")
+            return None
+        response.raise_for_status()
+        return response.json()
+    except requests.exceptions.ConnectionError:
+        st.error(
+            f"No se pudo conectar con el servicio en {api_base_url}. Levántalo con "
+            "`.venv\\Scripts\\python -m uvicorn app.main:app --reload`."
+        )
+    except requests.exceptions.HTTPError as exc:
+        show_http_error(exc)
+    except Exception as exc:  # noqa: BLE001
+        st.error(f"Error inesperado: {exc}")
+    return None
+
+
+def render_review_form(result: dict, url: str) -> None:
+    """Formulario del revisor de una estimación en pausa: llama a resume y guarda el resultado final."""
+    estimation_id = result["estimation_id"]
+    proposal = (result.get("review_payload") or {}).get("estimate") or {}
+    st.markdown("**Revisión humana**")
+    st.caption(
+        "La ejecución está en pausa en `human_review_gate`, guardada en Postgres. Tu decisión la reanuda en el "
+        "mismo `estimation_id`. Con «Ajustar horas» solo se envían los componentes cuyas horas cambies."
+    )
+    with st.form(f"multiagent_review_{estimation_id}"):
+        reviewer = st.text_input("Revisor", max_chars=100)
+        action = st.radio("Decisión", list(REVIEW_ACTIONS), format_func=REVIEW_ACTIONS.get, horizontal=True)
+        comment = st.text_area("Comentario (opcional)", max_chars=2000, height=80)
+        hours = {}
+        columns = st.columns(2)
+        for index, line in enumerate(proposal.get("components", [])):
+            with columns[index % 2]:
+                hours[line["name"]] = st.number_input(
+                    line["name"] + ("  · sin precedente" if line["unbudgeted"] else ""),
+                    min_value=0.0,
+                    value=float(line["estimated_hours"]),
+                    step=1.0,
+                    key=f"multiagent_hours_{estimation_id}_{index}",
+                )
+        send = st.form_submit_button("Enviar la decisión y reanudar", type="primary")
+    if not send:
+        return
+    body = multiagent_view.decision_body(action, reviewer, comment, hours, proposal)
+    if not body["reviewer"]:
+        st.error("Indica el nombre de quien revisa.")
+        return
+    if action == "adjust" and not body["component_hours"]:
+        st.error("Con «Ajustar horas» cambia las horas de al menos un componente.")
+        return
+    with st.spinner("Reanudando la ejecución (finalize no llama al modelo)..."):
+        resumed = call_multiagent_api(
+            "POST",
+            f"{url}/{estimation_id}/resume",
+            json=body,
+            conflict="Esta estimación ya estaba resuelta: se muestra su estado actual.",
+        )
+        if resumed is None:
+            resumed = call_multiagent_api("GET", f"{url}/{estimation_id}", conflict="")
+    if resumed:
+        st.session_state.multiagent_result = resumed
+        st.rerun()
+
+
+def render_multiagent_result(result: dict, url: str) -> None:
+    status = result.get("status")
+    awaiting = status == "awaiting_human_review"
+    validation = result.get("validation") or {}
+    estimate = multiagent_view.shown_estimate(result)
+    usage = result.get("usage") or {}
+
+    head, ident = st.columns([1, 3], vertical_alignment="center")
+    with head:
+        icon, color = MULTIAGENT_BADGES.get(status, (":material/pending:", "gray"))
+        st.badge(status or "sin terminar", icon=icon, color=color)
+    ident.caption(f"estimation_id (= thread_id del checkpointer): `{result['estimation_id']}`")
+    for error in result.get("errors", []):
+        st.error(error)
+    if result.get("pending_nodes") and not awaiting:
+        st.info(
+            f"La ejecución se detuvo antes de `{result['pending_nodes'][0]}`: "
+            "el estado de los agentes terminados está guardado en Postgres."
+        )
+
+    confidence, threshold = validation.get("confidence"), validation.get("threshold")
+    m1, m2, m3, m4 = st.columns(4)
+    m1.metric(
+        "Horas propuestas" if awaiting else "Horas",
+        es_number(estimate["total_hours"], 1) if estimate else "—",
+        border=True,
+    )
+    m2.metric("Euros", f"{es_number(estimate['total_eur'])} €" if estimate else "—", border=True)
+    m3.metric(
+        "Confianza",
+        "—" if confidence is None else es_number(confidence, 2),
+        delta=None if threshold is None else f"umbral {es_number(threshold, 2)}",
+        delta_color="off",
+        help="Parte de los componentes con una referencia histórica a distancia ≤ 0,36.",
+        border=True,
+    )
+    m4.metric(
+        "Coste del modelo",
+        f"{es_number(usage.get('cost_usd', 0), 4)} $",
+        help=(
+            f"{usage.get('llm_calls', 0)} llamadas · {es_number(usage.get('input_tokens', 0))} tokens de entrada · "
+            f"{es_number(usage.get('output_tokens', 0))} de salida"
+        ),
+        border=True,
+    )
+    proposed = result.get("proposed_estimate")
+    decision = result.get("human_decision") or {}
+    if decision:
+        action = REVIEW_ACTIONS.get(decision.get("action"), decision.get("action"))
+        text = f"Decisión de **{decision.get('reviewer')}**: {action}"
+        if proposed:
+            text += (
+                f" · propuesta {es_number(proposed['total_hours'], 1)} h → "
+                f"final {es_number(estimate['total_hours'], 1)} h"
+            )
+        if decision.get("comment"):
+            text += f" · «{decision['comment']}»"
+        st.success(text, icon=":material/how_to_reg:")
+
+    st.markdown("**Señales de la validación**")
+    st.dataframe(multiagent_view.signal_rows(result), hide_index=True)
+
+    st.markdown("**Recorrido del supervisor**")
+    st.dataframe(
+        multiagent_view.routing_rows(result),
+        hide_index=True,
+        column_config={"Motivo": st.column_config.TextColumn(width="large")},
+    )
+    st.graphviz_chart(multiagent_view.path_dot(result), width="stretch")
+    st.caption(
+        "Cada arista numerada es una decisión del supervisor (azul: regla, naranja: el modelo) · "
+        "naranja en la caja: revisión humana pendiente."
+    )
+
+    st.markdown("**Componentes**" + (" (propuesta en revisión)" if awaiting else ""))
+    rows = [
+        {
+            **row,
+            "Horas": es_number(row["Horas"], 1),
+            "€": f"{es_number(row['€'])} €",
+            "Mejor distancia": "—" if row["Mejor distancia"] is None else f"{row['Mejor distancia']:.3f}",
+        }
+        for row in multiagent_view.component_rows(result)
+    ]
+    st.dataframe(rows, hide_index=True)
+
+    if awaiting:
+        render_review_form(result, url)
+
+    with st.expander(f"Requisitos extraídos ({len(result.get('requirements', []))})"):
+        for number, requirement in enumerate(result.get("requirements", []), start=1):
+            st.markdown(f"{number}. {requirement}")
+    with st.expander("Llamadas al modelo"):
+        st.dataframe(result.get("llm_calls", []), hide_index=True)
+    with st.expander("Respuesta completa del servicio (JSON)"):
+        st.json(result, expanded=False)
+    st.caption(
+        "La latencia por agente, la auditoría de la guardia y el árbol de spans están en la traza "
+        "(`scripts/run_multiagent_s14.py` → `reports/s14_multiagent_trace_*.txt`)."
+    )
+
+
+with tab_multiagent:
+    st.caption(
+        "Un supervisor reparte el trabajo entre cuatro agentes especialistas, cada uno con su única tool. "
+        "Si la validación levanta alguna señal (confianza baja, total fuera del rango histórico o "
+        "componentes sin precedente), la estimación queda en pausa hasta que una persona la apruebe, "
+        "la ajuste o la rechace."
+    )
+    multiagent_url = f"{api_base_url.rstrip('/')}/estimate/multiagent"
+    multiagent_source = st.radio(
+        "Origen",
+        ["Cargar una ejecución guardada", "Nueva estimación"],
+        horizontal=True,
+        label_visibility="collapsed",
+        key="multiagent_source",
+    )
+
+    if multiagent_source == "Cargar una ejecución guardada":
+        with st.form("multiagent_load"):
+            load_id = st.text_input(
+                "estimation_id",
+                value=delivered_multiagent_id(),
+                help="Por defecto, la ejecución de la traza S14 más reciente en reports/.",
+            )
+            load = st.form_submit_button("Cargar desde Postgres (sin coste)")
+        if load and load_id.strip():
+            with st.spinner("Leyendo el checkpoint..."):
+                st.session_state.multiagent_result = call_multiagent_api(
+                    "GET", f"{multiagent_url}/{load_id.strip()}", conflict=""
+                )
+    else:
+        sample_name = st.selectbox("Transcripción", list(MULTIAGENT_SAMPLES), key="multiagent_sample")
+        sample_path = MULTIAGENT_SAMPLES[sample_name]
+        with st.form("multiagent_new"):
+            transcript = st.text_area(
+                "Transcripción de la reunión",
+                value=sample_path.read_text(encoding="utf-8") if sample_path and sample_path.exists() else "",
+                height=260,
+                key=f"multiagent_text_{sample_name}",
+            )
+            new_id = st.text_input(
+                "estimation_id (opcional)",
+                help="Letras, números, guion y guion bajo, hasta 64. Si se deja vacío, lo genera el servicio.",
+            )
+            run_agents = st.form_submit_button(
+                "Estimar con el equipo de agentes",
+                type="primary",
+                help="Dos o tres llamadas al modelo: unos céntimos por ejecución.",
+            )
+        if run_agents:
+            if len(transcript.strip()) < 20:
+                st.error("La transcripción debe tener al menos 20 caracteres.")
+            else:
+                body = {"transcript": transcript}
+                if new_id.strip():
+                    body["estimation_id"] = new_id.strip()
+                with st.spinner("El supervisor reparte el trabajo entre los agentes..."):
+                    st.session_state.multiagent_result = call_multiagent_api(
+                        "POST",
+                        multiagent_url,
+                        json=body,
+                        conflict="Ese estimation_id ya tiene una ejecución: cárgala con «Cargar una ejecución guardada».",
+                    )
+
+    if st.session_state.multiagent_result:
+        st.divider()
+        render_multiagent_result(st.session_state.multiagent_result, multiagent_url)

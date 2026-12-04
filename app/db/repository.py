@@ -8,7 +8,7 @@ prueban el HTTP sin base de datos.
 from typing import Any
 
 from fastapi import Depends
-from sqlalchemy import Row, Text, cast, func, literal_column, select
+from sqlalchemy import Float, Row, Text, cast, func, literal_column, select
 from sqlalchemy.dialects.postgresql import TSQUERY
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -107,6 +107,23 @@ class DocumentRepository:
             .limit(k)
         )
         return list((await self._session.execute(stmt)).all())
+
+    async def historical_project_totals(self) -> list[float]:
+        """Total hours of each historical budget, ascending: its indexed components summed by budget_id.
+
+        The session 14 validator compares an estimate's total with this range. It sums
+        what is indexed, which is what the searches can find as references.
+        """
+        hours = Chunk.metadata_["estimated_hours"].astext.cast(Float)
+        budget_id = Chunk.metadata_["budget_id"].astext
+        total = func.sum(hours)
+        stmt = (
+            select(total)
+            .where(Chunk.chunk_type == "budget_component", budget_id.is_not(None), hours.is_not(None))
+            .group_by(budget_id)
+            .order_by(total)
+        )
+        return [float(value) for value in (await self._session.scalars(stmt)).all()]
 
 
 def get_repository(session: AsyncSession = Depends(get_session)) -> DocumentRepository:

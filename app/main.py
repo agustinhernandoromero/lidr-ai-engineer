@@ -14,10 +14,13 @@ from app.db.session import dispose_engine
 from app.embedding_pipeline.router import router as embeddings_router
 from app.embedding_pipeline.search import router as search_router
 from app.graph.checkpointer import graph_runtime
+from app.multiagent.agents import AGENT_TOOLS
+from app.multiagent.security import verify_tool_grants
 from app.observability import configure_logging, configure_tracing
 from app.routers.agent import router as agent_router
 from app.routers.estimations import router as estimations_router
 from app.routers.graph import router as graph_router
+from app.routers.multiagent import router as multiagent_router
 from app.routers.sessions import router as sessions_router
 
 settings = get_settings()
@@ -28,6 +31,8 @@ logger = structlog.get_logger(__name__)
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
+    # Static check, no Postgres: every agent is wired only to the tools it is granted.
+    verify_tool_grants(AGENT_TOOLS)
     yield
     # Cierra las conexiones a Postgres al apagar el servicio.
     await dispose_engine()
@@ -85,6 +90,7 @@ async def log_requests(request: Request, call_next):
 app.include_router(estimations_router, prefix="/api/v1")
 app.include_router(agent_router, prefix="/api/v1")
 app.include_router(graph_router, prefix="/api/v1")
+app.include_router(multiagent_router, prefix="/api/v1")
 app.include_router(sessions_router, prefix="/api/v1")
 app.include_router(embeddings_router, prefix="/embeddings")
 app.include_router(search_router, prefix="/search")

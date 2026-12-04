@@ -22,6 +22,7 @@ from sqlalchemy.engine import make_url
 
 from app.config import get_settings
 from app.graph.build import build_graph
+from app.multiagent.build import build_multiagent_graph
 
 logger = structlog.get_logger(__name__)
 
@@ -74,30 +75,48 @@ async def open_checkpointer(database_url: str) -> tuple[AsyncPostgresSaver, Asyn
 
 
 class GraphRuntime:
-    """The compiled graph over the Postgres checkpointer, opened on first use and shared by requests.
+    """The compiled graphs over the Postgres checkpointer, opened on first use and shared by requests.
 
     Opening it lazily keeps the rest of the service, and its tests, free of a
-    Postgres dependency at start-up.
+    Postgres dependency at start-up. The session 13 graph and the session 14
+    multi-agent graph share one saver and one pool: their threads live in the
+    same tables, so an estimation_id is unique across both.
     """
 
     def __init__(self) -> None:
         self._lock = asyncio.Lock()
         self._pool: AsyncConnectionPool | None = None
+        self._saver: AsyncPostgresSaver | None = None
         self.graph = None
+        self.multiagent_graph = None
+
+    async def _open_saver(self) -> AsyncPostgresSaver:
+        """Called with the lock held."""
+        if self._saver is None:
+            self._saver, self._pool = await open_checkpointer(get_settings().DATABASE_URL)
+        return self._saver
 
     async def get(self):
         if self.graph is None:
             async with self._lock:
                 if self.graph is None:
-                    saver, self._pool = await open_checkpointer(get_settings().DATABASE_URL)
-                    self.graph = build_graph(saver)
+                    self.graph = build_graph(await self._open_saver())
         return self.graph
+
+    async def get_multiagent(self):
+        if self.multiagent_graph is None:
+            async with self._lock:
+                if self.multiagent_graph is None:
+                    self.multiagent_graph = build_multiagent_graph(await self._open_saver())
+        return self.multiagent_graph
 
     async def close(self) -> None:
         if self._pool is not None:
             await self._pool.close()
         self._pool = None
+        self._saver = None
         self.graph = None
+        self.multiagent_graph = None
 
 
 graph_runtime = GraphRuntime()

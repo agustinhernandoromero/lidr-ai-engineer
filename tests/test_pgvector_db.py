@@ -223,3 +223,27 @@ async def test_deleting_a_document_cascades_to_its_chunks(client, sessionmaker):
         await session.commit()
         remaining = await session.scalar(select(func.count()).select_from(Chunk))
     assert remaining == 0
+
+
+@pytest.mark.asyncio
+async def test_historical_project_totals_sum_components_per_budget(sessionmaker):
+    def component(budget_id, hours, chunk_type="budget_component"):
+        return Chunk(
+            chunk_type=chunk_type,
+            content=f"{budget_id} {hours}",
+            embedding=unit_vector(0),
+            metadata_={"budget_id": budget_id, "estimated_hours": hours},
+        )
+
+    async with sessionmaker() as session:
+        first = Document(source_path="tests/totals-1.json", document_type="historical_budget")
+        first.chunks = [component("B1", 100), component("B1", 40), component("B1", 999, chunk_type="budget_summary")]
+        second = Document(source_path="tests/totals-2.json", document_type="historical_budget")
+        second.chunks = [component("B2", 300)]
+        repository = DocumentRepository(session)
+        await repository.save(first)
+        await repository.save(second)
+
+        totals = await repository.historical_project_totals()
+
+    assert totals == [140.0, 300.0]  # the summary chunk's hours are not a component

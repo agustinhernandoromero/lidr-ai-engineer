@@ -84,6 +84,10 @@ class Settings(BaseSettings):
     AGENT_EFFORT: Literal["low", "medium", "high", "xhigh", "max"] = "medium"
     AGENT_MAX_STEPS: int = 10  # model calls per run; a safety net on top of the natural exit
 
+    # Session 14: signals that pause the multi-agent estimation for human review.
+    HITL_CONFIDENCE_THRESHOLD: float = 0.6  # minimum share of components with a comparable reference
+    HITL_BAND_TOLERANCE: float = 0.5  # out of range beyond [min x 0.5, max x 1.5] of past project totals
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
