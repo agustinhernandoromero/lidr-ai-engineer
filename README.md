@@ -3,11 +3,226 @@
 Servicio FastAPI que convierte una descripción de proyecto en una estimación técnica,
 con prompts versionados en Jinja2 y un contrato tipado con el cliente.
 
-> **Esta rama es la entrega del ejercicio previo a la sesión 13**: el flujo de estimación
-> reexpresado como un grafo de LangGraph dentro del servicio IA, con estado tipado, checkpoints
-> en Postgres después de cada nodo y una traza de Logfire con un span por nodo.
-> Lo nuevo está justo debajo; el agente de la sesión 12, la instalación, la ejecución, los tests
+> **Esta rama es la entrega del ejercicio previo a la sesión 14**: la estimación repartida entre
+> cuatro agentes especialistas con mínimo privilegio, un supervisor que decide quién actúa en cada
+> paso, una pausa para revisión humana con `interrupt()` sobre el checkpointer de Postgres de la
+> sesión 13, y una guardia que comprueba y audita cada acción de los agentes.
+> Lo nuevo está justo debajo; el grafo de la sesión 13, la instalación, la ejecución, los tests
 > y lo construido en sesiones anteriores, a continuación.
+
+## Sesión 14: sistema multi-agente con supervisor y revisión humana
+
+El grafo de la sesión 13 sigue siempre el mismo camino y, si la estimación tiene huecos, solo
+puede marcarla `needs_review` y terminar. Aquí el trabajo se reparte entre cuatro agentes con una
+responsabilidad y unas herramientas cada uno, y un supervisor decide en cada paso quién actúa.
+Cuando la estimación no es fiable, la ejecución se detiene con `interrupt()` hasta que una persona
+la aprueba, la ajusta o la rechaza. La pausa queda en el checkpointer de Postgres, así que la
+reanudación puede llegar en otra petición o después de reiniciar el servicio.
+
+```
+START → supervisor ──▶ requirements_extractor ──┐
+          ▲   ├──────▶ budget_searcher ─────────┤   cada especialista devuelve
+          │   ├──────▶ estimate_generator ──────┤   Command(goto="supervisor")
+          │   └──────▶ coherence_validator ─────┤
+          └─────────────────────────────────────┘
+supervisor ──▶ human_review_gate ── sin señales ─────────────────────────▶ finalize → END  (validated)
+                                 └─ con señales: interrupt() ··· resume ──▶ finalize → END  (approved | adjusted | rejected)
+```
+
+**Por qué un supervisor híbrido.** Casi todo el recorrido son precondiciones: sin requisitos no
+se busca, sin búsqueda no se estima, sin estimación no se valida. Eso lo deciden reglas, sin coste
+y con tests. El modelo solo entra en el único punto con juicio: hay señales y aún cabe una segunda
+búsqueda, ¿merece la pena repetirla con otra redacción o se pasa ya a revisión? Que el modelo
+decidiera cada salto costaría unos 0,02 $ y 10-15 s más por ejecución para elegir lo que ya fijan
+las reglas; con solo reglas, el sistema sería el grafo de la sesión 13 escrito con `Command`.
+
+| Agente | Qué hace | Herramienta concedida | Llamadas al LLM |
+|---|---|---|---|
+| `supervisor` | Elige el siguiente agente (reglas y, en un punto, el modelo) | ninguna | 0 o 1 |
+| `requirements_extractor` | Requisitos y componentes (prompts de la sesión 13 más una `alternative_query` por componente) | ninguna | 2 |
+| `budget_searcher` | 1.ª ronda: la consulta de cada componente. 2.ª ronda: la `alternative_query`, solo para los componentes sin referencia a 0,36 o menos | `search_budgets` (lectura) | 0 |
+| `estimate_generator` | `calculate_estimate` con las referencias a 0,36 o menos de todas las rondas, sin repetir id | `calculate_estimate` (cálculo puro) | 0 |
+| `coherence_validator` | `validate_estimate`: confianza, señales y motivos | `validate_estimate` (lectura) | 0 |
+| `human_review_gate` | Pausa con `interrupt()` si hay alguna señal; al reanudar, valida la decisión | ninguna | 0 |
+| `finalize` | Aplica la decisión y fija el estado final | ninguna | 0 |
+
+Las concesiones están en `AGENT_TOOL_GRANTS` (`app/multiagent/security.py`). Al compilar el grafo y
+al arrancar el servicio, `verify_tool_grants` comprueba que ningún agente está cableado a una
+herramienta que no tiene concedida; si lo está, el servicio no arranca.
+
+**Reglas del supervisor**, en este orden; manda la primera que se cumple:
+
+1. 12 decisiones de enrutado: `finalize` con estado `failed`.
+2. Un especialista ha fallado: `finalize`.
+3. No hay requisitos: `requirements_extractor`.
+4. No se ha buscado: `budget_searcher`.
+5. La estimación falta o es anterior a la última búsqueda: `estimate_generator`.
+6. La validación falta o es anterior a la última búsqueda: `coherence_validator`.
+7. La validación no levanta ninguna señal: `human_review_gate`, que no pausa.
+8. Hay señales y no cabe otra búsqueda (ya van 2 rondas, o ningún componente sin referencia tiene
+   una alternativa sin probar): `human_review_gate`.
+
+Si no se cumple ninguna, decide el modelo (Sonnet 5.5, salida JSON por esquema) entre
+`budget_searcher` y `human_review_gate`. Ve un resumen del estado con recuentos, distancias,
+señales y motivos, sin la transcripción ni los requisitos. Si la llamada falla o la respuesta no
+cumple el esquema, la ejecución va a revisión humana (`rule_fallback`). Cada decisión queda en
+`routing_trail` (paso, agente, motivo y quién decidió) y es un span `supervisor.route`.
+
+**Señales.** `validate_estimate` (`app/agent/tools.py`) es determinista:
+
+| Señal | Cuándo salta |
+|---|---|
+| `low_confidence` | La confianza (fracción de componentes con alguna referencia a 0,36 o menos) es menor que 0,6 (`HITL_CONFIDENCE_THRESHOLD`) |
+| `out_of_range` | El total cae fuera del rango histórico ampliado un 50 % (`HITL_BAND_TOLERANCE`). Los 17 presupuestos del corpus suman entre 140 y 720 h, así que el rango es 70-1080 h |
+| `no_precedent` | Algún componente no tiene ninguna referencia a 0,36 o menos |
+
+Con cualquier señal, la ejecución pausa. La calibración se hizo antes de escribir el código, con
+el grafo de la sesión 13 sobre las dos transcripciones del curso (0,0299 $). Con una primera
+fórmula que daba 0,6 a una referencia de la banda 0,30-0,36, pausaban los dos casos: el normal se
+quedaba en 0,48 con 4 de 5 componentes cubiertos. Con la cobertura, el caso límite da 0,40 (4 de
+10) y el normal 0,80. El normal sigue pausando, pero solo por `no_precedent`: la integración con
+SAP no tiene precedente en el corpus (mejor distancia 0,383, y ninguna de tres redacciones
+alternativas baja de 0,372).
+
+**Contrato.** Misma petición y misma respuesta que `/estimate/agent` y `/estimate/graph`, con estos
+campos más: `confidence`, `validation`, `review_payload`, `routing_trail`, `human_decision` y
+`proposed_estimate`.
+
+| Ruta | Qué hace | Respuestas |
+|---|---|---|
+| `POST /api/v1/estimate/multiagent` | Lanza una ejecución (`transcript` y, opcional, `estimation_id`) | 200; 409 si el `estimation_id` ya tiene ejecución; 502 si falla una herramienta o el modelo (nombra el agente y la herramienta); 503 sin checkpointer |
+| `POST /api/v1/estimate/multiagent/{id}/resume` | Decisión del revisor | 200; 404; 409 si la ejecución no está en pausa; 422 si la decisión no es válida |
+| `GET /api/v1/estimate/multiagent/{id}` | Lee la ejecución desde el checkpointer | 200; 404 |
+
+| `status` | Significado |
+|---|---|
+| `validated` | Sin señales: no hizo falta revisión |
+| `awaiting_human_review` | En pausa. `review_payload` lleva la estimación propuesta, los motivos, cada componente con su banda y sus referencias, y el rango histórico |
+| `approved` · `adjusted` · `rejected` | Decisión del revisor. Con `adjust`, `component_hours` cambia las horas de los componentes que se nombran |
+| `failed` | Acción denegada por la guardia o límite de 12 decisiones |
+
+```bash
+curl -X POST localhost:8000/api/v1/estimate/multiagent \
+     -H "Content-Type: application/json" -d '{"transcript": "..."}'
+# {"estimation_id": "...", "status": "awaiting_human_review", "review_payload": {...}, ...}
+curl -X POST localhost:8000/api/v1/estimate/multiagent/<estimation_id>/resume \
+     -H "Content-Type: application/json" \
+     -d '{"action": "adjust", "reviewer": "ana", "component_hours": {"HSM key management": 140}}'
+# {"status": "adjusted", "estimate": {...}, "proposed_estimate": {...}, "human_decision": {...}, ...}
+curl localhost:8000/api/v1/estimate/multiagent/<estimation_id>   # la misma, desde Postgres
+```
+
+**Nivel 3: guardia y auditoría.** Cada agente recibe un `ScopedTools` que solo ejecuta sus
+herramientas. Antes de cada llamada, `guard_action` comprueba, por este orden, el privilegio del
+agente sobre la herramienta, que el `estimation_id` de la acción es el de la ejecución en curso
+(una `ContextVar` que fija cada petición) y los argumentos: consulta de 1 a 500 caracteres, al
+menos un componente, horas de referencia entre 0 y 5000 y total no negativo. Una acción denegada
+no se ejecuta y deja la ejecución en `failed` con el motivo. Cada acción, permitida o no, emite un
+evento `agent_action` de structlog (logger `app.multiagent.audit`) con el agente, la herramienta,
+su riesgo, los argumentos y el resultado resumidos, `estimation_id` y `duration_ms`; las
+denegadas, además, `action_denied`. La decisión del revisor va al mismo log: `finalize` emite
+`human_decision` con el revisor, la acción, el estado final, las horas cambiadas, el comentario y
+el total antes y después.
+
+Para ver una denegación dentro de una ejecución completa, `--violate` ejecuta el script con los
+dobles de los tests (modelo guionizado, búsquedas enlatadas y checkpointer en memoria, sin llamadas
+a APIs ni base de datos) detrás de los mismos endpoints. El clasificador guionizado escribe una
+consulta de 551 caracteres para el segundo componente: la primera búsqueda se ejecuta, la guardia
+deniega la segunda antes de llegar a la herramienta y la ejecución termina en `failed` con el
+motivo. Traza en
+[`reports/s14_multiagent_trace_sample_transcript_edge_case_violate.txt`](reports/s14_multiagent_trace_sample_transcript_edge_case_violate.txt).
+
+**Cómo ejecutarlo.** Con Postgres de `docker compose` y el corpus del curso cargado (en Windows,
+psycopg necesita el bucle Selector):
+
+```bash
+DATABASE_URL=postgresql+asyncpg://estimator:estimator@localhost:5432/estimator_s10 \
+    uv run uvicorn app.main:app --loop asyncio:SelectorEventLoop
+DATABASE_URL=postgresql+asyncpg://estimator:estimator@localhost:5432/estimator_s10 \
+    python scripts/run_multiagent_s14.py data/course/session-14/sample_transcript_edge_case.txt \
+    --decision adjust --unbudgeted-hours 140 --reviewer s14-script                  # traza en reports/
+python scripts/run_multiagent_s14.py data/course/session-14/sample_transcript_edge_case.txt \
+    --violate                                                    # denegación de la guardia, $0
+```
+
+En el cliente Streamlit, la pestaña **Multi-agente (sesión 14)** lanza una estimación (caso
+límite, caso normal o texto libre) o carga una guardada por su `estimation_id`. Muestra el
+estado, la confianza frente al umbral, las señales, el recorrido del supervisor con quién decidió
+cada paso, los componentes y el camino. Con la ejecución en pausa, muestra el formulario del
+revisor: nombre, acción, comentario y horas por componente.
+
+| Pieza | Qué hace |
+|---|---|
+| `app/multiagent/state.py` | `MultiAgentState` (amplía el estado de la sesión 13) y `MultiAgentContext` |
+| `app/multiagent/agents.py` | Los cuatro especialistas y sus prompts (`multiagent-v1`) |
+| `app/multiagent/supervisor.py` | Reglas, resumen del estado para el modelo y la llamada con su fallback |
+| `app/multiagent/review.py` | Cuándo pausar, `review_payload`, `interrupt()`, validación de la decisión y `finalize` |
+| `app/multiagent/security.py` | Concesiones por agente, `guard_action`, `ScopedTools` y eventos de auditoría |
+| `app/multiagent/build.py` | Siete nodos y dos aristas fijas (`START → supervisor`, `finalize → END`); el resto, con `Command` |
+| `app/multiagent/trace.py` · `view.py` | Traza legible y lo que enseña la pestaña de Streamlit |
+| `app/agent/tools.py` | `validate_estimate`, la herramienta nueva |
+| `app/db/repository.py` | `historical_project_totals()`: horas totales de cada presupuesto del corpus |
+| `app/graph/checkpointer.py` | Un solo saver de Postgres para el grafo de la sesión 13 y el multi-agente |
+| `app/routers/multiagent.py` | Las tres rutas |
+| `scripts/run_multiagent_s14.py` | Ejecución, revisión y traza en `reports/` (`.txt`, `.json` y auditoría en `.jsonl`); con `--violate`, la denegación |
+| `data/course/session-14/` | Transcripciones del curso: caso límite y caso normal |
+
+**Resultado** con `sample_transcript_edge_case.txt` (Sonnet 5.5, effort medium). La ejecución
+pausa con confianza 0,455 (5 de 11 componentes con referencia) y las señales `low_confidence` y
+`no_precedent`. El revisor ajusta los 6 componentes sin precedente a 140 h cada uno, la mediana de
+los 60 componentes del corpus, y la estimación pasa de 810,6 a 1650,6 h (`adjusted`). Son 3
+llamadas, con 4440 tokens de entrada y 1419 de salida: 0,0231 $. La reanudación no llama al modelo,
+y la lectura desde Postgres devuelve el mismo resultado. Traza completa en
+[`reports/s14_multiagent_trace_sample_transcript_edge_case_claude-sonnet-5-5.txt`](reports/s14_multiagent_trace_sample_transcript_edge_case_claude-sonnet-5-5.txt)
+y auditoría (21 acciones de los agentes, todas permitidas, y la decisión del revisor) en
+[`reports/s14_audit_sample_transcript_edge_case_claude-sonnet-5-5.jsonl`](reports/s14_audit_sample_transcript_edge_case_claude-sonnet-5-5.jsonl).
+
+| Paso | Decide | Agente | Motivo |
+|---|---|---|---|
+| 1-4 | regla | extractor, buscador, generador, validador | Precondiciones |
+| 5 | modelo | `budget_searcher` | La interfaz multilingüe, la gestión de usuarios y SOC2 son trabajo habitual de consultoría que otra redacción podría encontrar (distancias 0,367-0,40) |
+| 6-7 | regla | generador, validador | La estimación y la validación son anteriores a la segunda búsqueda |
+| 8 | regla | `human_review_gate` | Hay señales y no cabe otra búsqueda |
+
+La segunda ronda (6 búsquedas con la `alternative_query`) no encuentra nada a 0,36 o menos: lo más
+cerca es SOC2, a 0,367. La confianza sigue en 0,455 y la propuesta en 810,6 h. Los seis componentes
+sin precedente (enlace QKD, interfaz multilingüe, login por iris, HSM, gestión de usuarios y SOC2)
+llegan al revisor a 0 h.
+
+| Pieza | ms | % de la ejecución |
+|---|---|---|
+| `requirements_extractor` (2 llamadas) | 11.190 | 55,6 |
+| `budget_searcher` (11 + 6 búsquedas en serie) | 6.031 | 30,0 |
+| Supervisor (8 decisiones, 1 llamada al modelo) | 2.488 | 12,4 |
+| `estimate_generator`, `coherence_validator` y `human_review_gate` | 41 | 0,2 |
+| Checkpointer entre agentes (52 consultas) | 32 | 0,2 |
+| **Ejecución hasta la pausa** | **20.111** | **100** |
+
+Frente al grafo de la sesión 13 (2 llamadas), el multi-agente añade una llamada del supervisor de
+unos 0,003 $, solo cuando hay que decidir si repetir la búsqueda. La segunda ronda no llama al
+LLM: cuesta 6 embeddings de consulta y unos 2 s. La reanudación tarda 122 ms.
+
+**Diferencias con la solución del curso.** En el esqueleto del curso, el modelo decide cada salto
+y unos frenos deterministas filtran sus decisiones; aquí solo decide donde hay juicio (ver "Por qué
+un supervisor híbrido"). La confianza es la cobertura, sin la confianza que se autoinforma el
+modelo, y `no_precedent` salta con un solo componente sin referencia: por eso el caso normal
+pausa por SAP. Como en las sesiones 12 y 13, los agentes llaman a la Messages API de Anthropic en
+lugar de la Responses API de OpenAI.
+
+**Límites.**
+
+- El 409 por `estimation_id` repetido no es atómico: se comprueba en el checkpointer antes de
+  lanzar la ejecución, y dos peticiones simultáneas con el mismo id pasarían las dos.
+- Una ejecución en pausa espera sin límite de tiempo. Qué hacer con las que nadie reanuda
+  (caducarlas, recordarlas, reasignarlas) es una política de negocio que no está implementada.
+- `finalize` no vuelve a validar el total que fija el revisor: su decisión es la última palabra.
+  En la traza, las 1650,6 h superan el máximo del rango histórico (1080 h).
+- Los componentes que ajusta el revisor conservan la marca `unbudgeted`, porque siguen sin
+  referencia histórica. La traza los muestra como `UNBUDGETED` junto a las horas del revisor.
+- Los dos grafos comparten el checkpointer y el `estimation_id` es el `thread_id`, sin prefijo por
+  grafo. No chocan al escribir: la sesión 13 genera sus propios uuid y la ruta multi-agente
+  responde 409 a un id ya usado. Pero `GET /api/v1/estimate/graph/{id}` con el id de una ejecución
+  multi-agente la leería como si fuera de la sesión 13.
 
 ## Sesión 13: el flujo de estimación como grafo de LangGraph
 
@@ -109,7 +324,9 @@ El esqueleto del curso usa la Responses API de OpenAI y `instrument_httpx`. Como
 los nodos llaman a la Messages API de Anthropic. `anthropic` 1.x va sobre `httpx2`, así que las
 llamadas a Claude se trazan con `instrument_anthropic` en lugar de `instrument_httpx`.
 
-## Sesión 12: agente de estimación construido a mano
+## Sesiones anteriores
+
+### Sesión 12: agente de estimación construido a mano
 
 El pipeline fijo (reformular, recuperar, generar) hace una sola búsqueda. Una transcripción con
 varios componentes que no tienen nada que ver entre sí necesita una búsqueda por componente, y
@@ -178,8 +395,6 @@ queda corto.
 El enunciado pide la Responses API de OpenAI con `gpt-5`. Sin saldo en OpenAI, el bucle usa la
 Messages API de Anthropic: `tool_use` y `tool_result` en lugar de `function_call` y
 `function_call_output`, y el razonamiento sale de los bloques `thinking` resumidos.
-
-## Sesiones anteriores
 
 ### Sesión 11: generación - calidad - evaluación con RAGAS
 
@@ -516,9 +731,11 @@ app/
 │   ├── estimations.py       # POST /estimate, POST /estimate/stream, GET /prompt-versions
 │   ├── agent.py             # POST /estimate/agent (sesión 12)
 │   ├── graph.py             # POST /estimate/graph, GET /estimate/graph/{id} (sesión 13)
+│   ├── multiagent.py        # POST /estimate/multiagent, .../{id}/resume, GET .../{id} (sesión 14)
 │   └── sessions.py          # POST /sessions, GET /sessions/{id}, POST /sessions/{id}/estimate(-acb)
 ├── agent/                   # Sesión 12: tools · loop · trace · schemas
 ├── graph/                   # Sesión 13: state · nodes · build · checkpointer · trace · view
+├── multiagent/              # Sesión 14: state · agents · supervisor · review · security · build · trace · view
 ├── guardrails/
 │   ├── input.py             # inyección, datos personales y moderación → 400
 │   └── output.py            # "Fuera de alcance:" sin gastar un reintento
@@ -586,7 +803,7 @@ evals/
     ├── report.py            # results.csv + reading.md → REPORT.md
     ├── fixtures/build_pdfs.py # PDFs sintéticos con marcadores (no se versionan)
     └── REPORT.md · results.csv · reading.md   # entregables
-streamlit_app.py             # Cliente: formulario · conversación (sesión 05) · chat · grafo (sesión 13)
+streamlit_app.py             # Cliente: formulario · conversación (sesión 05) · chat · grafo (sesión 13) · multi-agente (sesión 14)
 tests/                       # Tests de template, sesiones, adjuntos, memoria y servicio
 Dockerfile · docker-compose.yml # Servicio IA + Redis + Postgres en contenedores
 ```
@@ -657,6 +874,30 @@ RUN_LIVE_TESTS=1 uv run pytest -m live -v -s -p no:logging
 
 (En Windows con Control de aplicaciones, `uv run python -m pytest` en lugar de
 `uv run pytest`.)
+
+### Tests de la sesión 14
+
+120 tests. Todos corren sin red ni coste (LLM y herramientas falsos, `InMemorySaver`) salvo dos,
+que necesitan el Postgres de `docker compose`.
+
+| Fichero | Qué comprueba |
+|---|---|
+| `test_multiagent_tools.py` (9) | `validate_estimate`: cobertura, bandas de distancia, rango histórico y señales |
+| `test_multiagent_security.py` (17) | Concesiones, orden de las comprobaciones de la guardia, `ScopedTools` y eventos de auditoría |
+| `test_multiagent_agents.py` (10) | Los cuatro especialistas; la segunda ronda solo busca lo que no tiene referencia |
+| `test_multiagent_supervisor.py` (23) | Las ocho reglas, el modelo solo en el punto de juicio y su fallback |
+| `test_multiagent_review.py` (25) | Cuándo pausar, `review_payload`, validación de la decisión, `finalize` y la auditoría de la decisión |
+| `test_multiagent_graph.py` (10) | Ejecuciones completas: sin pausa, pausa y reanudación, acción denegada, ejecuciones concurrentes |
+| `test_multiagent_api.py` (11) | El contrato: 200, 404, 409, 422, 502 y 503, y un solo saver para los dos grafos |
+| `test_multiagent_trace.py` (5) · `test_multiagent_view.py` (7) | La traza, la decisión del revisor en la auditoría y la pestaña de Streamlit (con la traza por defecto) |
+| `test_run_multiagent_s14.py` (1) | `--violate`: la denegación dentro de una ejecución completa, a $0 |
+| `test_multiagent_checkpointer_db.py` (1, Postgres) | La pausa sobrevive a un reinicio y se reanuda desde Postgres |
+| `test_pgvector_db.py` (1 de la sesión 14, Postgres) | `historical_project_totals()` suma los componentes de cada presupuesto |
+
+```bash
+uv run pytest tests/test_multiagent_*.py tests/test_run_multiagent_s14.py -v
+RUN_DB_TESTS=1 uv run pytest -m db -v     # incluye los dos de Postgres
+```
 
 ### Tests de la sesión 08
 
