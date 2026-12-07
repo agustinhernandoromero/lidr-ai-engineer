@@ -177,7 +177,8 @@ async def test_resume_with_infinity_is_rejected_before_resuming(api):
     client, holder = api
     estimation_id = (await paused(client, holder))["estimation_id"]
 
-    with pytest.raises(ValueError, match="not JSON compliant: inf"):
+    # Python 3.13 appends the value (": inf") to this message; 3.11 does not.
+    with pytest.raises(ValueError, match="Out of range float values are not JSON compliant"):
         await client.post(f"{BASE}/{estimation_id}/resume", **adjust_body("Infinity"))
 
     assert (await client.get(f"{BASE}/{estimation_id}")).json()["status"] == "awaiting_human_review"
