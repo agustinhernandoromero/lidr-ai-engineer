@@ -2,7 +2,14 @@
 
 import pytest
 
-from app.agent.tools import VALIDATE_ESTIMATE, AgentTools, ComponentEvidence, validate_estimate
+from app.agent.tools import (
+    COMPARABLE_DISTANCE_MAX,
+    VALIDATE_ESTIMATE,
+    AgentTools,
+    ComponentEvidence,
+    validate_estimate,
+)
+from app.graph.nodes import MATCH_DISTANCE_MAX
 
 TOTALS = [140.0, 480.0, 720.0]
 
@@ -61,6 +68,17 @@ def test_no_components_means_no_precedent():
     result = validate_estimate([], 0, TOTALS, threshold=0.6, tolerance=0.5)
     assert result["confidence"] == 0.0 and result["signals"]["no_precedent"] is True
     assert "no components were identified in the transcript" in result["concerns"]
+
+
+def test_without_components_the_range_is_not_evaluated():
+    result = validate_estimate([], 0, TOTALS, threshold=0.6, tolerance=0.5)
+    assert result["signals"]["out_of_range"] is False
+    assert not any("historical range" in concern for concern in result["concerns"])
+
+
+def test_the_comparable_cut_is_the_graph_match_cut():
+    """The supervisor (second search) and the validator (no_precedent) must use the same cut."""
+    assert COMPARABLE_DISTANCE_MAX == MATCH_DISTANCE_MAX
 
 
 def test_without_historical_totals_the_range_is_not_evaluated():

@@ -18,7 +18,7 @@ from langgraph.types import Command, interrupt
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from app.agent.tools import distance_band
-from app.multiagent.security import AUDIT_LOGGER
+from app.multiagent.security import AUDIT_LOGGER, MAX_REFERENCE_HOURS
 from app.multiagent.state import FINALIZE, MultiAgentContext, MultiAgentState
 
 
@@ -104,7 +104,8 @@ class HumanDecision(BaseModel):
     action: Literal["approve", "adjust", "reject"]
     reviewer: Reviewer
     comment: str | None = Field(default=None, max_length=2000)
-    component_hours: dict[str, Annotated[float, Field(ge=0)]] | None = None
+    # Same cap as the guard on reference hours; without it 1e308 h overflow in finalize.
+    component_hours: dict[str, Annotated[float, Field(ge=0, le=MAX_REFERENCE_HOURS, allow_inf_nan=False)]] | None = None
 
     @model_validator(mode="after")
     def _hours_only_with_adjust(self) -> HumanDecision:

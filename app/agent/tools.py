@@ -294,7 +294,8 @@ def validate_estimate(
             "high": round(largest * (1 + tolerance), 1),
             "tolerance": tolerance,
         }
-        out_of_range = not historical["low"] <= total_hours <= historical["high"]
+        # Without components the 0 h total says nothing about the range; no_precedent covers it.
+        out_of_range = bool(rows) and not historical["low"] <= total_hours <= historical["high"]
 
     unprecedented = [row["name"] for row in rows if row["band"] == "none"]
     signals = {

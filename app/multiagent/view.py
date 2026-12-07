@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from app.graph.view import DONE, IDLE, IDLE_EDGE, REVIEW, TAKEN_EDGE
+from app.multiagent.security import MAX_REFERENCE_HOURS
 from app.multiagent.state import (
     BUDGET_SEARCHER,
     COHERENCE_VALIDATOR,
@@ -117,6 +118,12 @@ def decision_body(
         before = {line["name"]: line["estimated_hours"] for line in proposed.get("components", [])}
         body["component_hours"] = {name: value for name, value in hours.items() if before.get(name) != value}
     return body
+
+
+def hours_input_max(proposed_hours: float) -> float:
+    """Upper limit of a component's hours input: the API cap, or the proposal if it is above it
+    (it carries the contingency), so the form can always show the proposed value."""
+    return max(float(MAX_REFERENCE_HOURS), float(proposed_hours))
 
 
 def delivered_trace_id(reports: Iterable[Path]) -> str:

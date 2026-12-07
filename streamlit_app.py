@@ -820,6 +820,7 @@ def render_review_form(result: dict, url: str) -> None:
                 hours[line["name"]] = st.number_input(
                     line["name"] + ("  · sin precedente" if line["unbudgeted"] else ""),
                     min_value=0.0,
+                    max_value=multiagent_view.hours_input_max(line["estimated_hours"]),
                     value=float(line["estimated_hours"]),
                     step=1.0,
                     key=f"multiagent_hours_{estimation_id}_{index}",

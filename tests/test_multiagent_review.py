@@ -136,6 +136,9 @@ def test_review_payload_is_plain_json_with_the_evidence():
         {"action": "approve", "reviewer": "   "},
         {"action": "approve", "reviewer": "x" * 101},
         {"action": "adjust", "reviewer": "ana", "component_hours": {"A": -1}},
+        {"action": "adjust", "reviewer": "ana", "component_hours": {"A": 5001}},
+        {"action": "adjust", "reviewer": "ana", "component_hours": {"A": float("inf")}},
+        {"action": "adjust", "reviewer": "ana", "component_hours": {"A": float("nan")}},
         {"action": "approve", "reviewer": "ana", "comment": "x" * 2001},
         {"action": "ship it", "reviewer": "ana"},
     ],
@@ -143,6 +146,11 @@ def test_review_payload_is_plain_json_with_the_evidence():
 def test_human_decision_rules(fields):
     with pytest.raises(ValidationError):
         HumanDecision(**fields)
+
+
+def test_the_hours_cap_is_inclusive():
+    decision = HumanDecision(action="adjust", reviewer="ana", component_hours={"A": 5000})
+    assert decision.component_hours == {"A": 5000.0}
 
 
 def test_a_valid_decision_trims_the_reviewer():

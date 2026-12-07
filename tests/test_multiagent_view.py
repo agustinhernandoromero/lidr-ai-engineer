@@ -7,6 +7,7 @@ from app.multiagent.view import (
     component_rows,
     decision_body,
     delivered_trace_id,
+    hours_input_max,
     path_dot,
     routing_rows,
     signal_rows,
@@ -140,6 +141,12 @@ def test_decision_body_keeps_only_changed_hours():
 
     assert body == {"action": "adjust", "reviewer": "ana", "comment": None, "component_hours": {"Driver Mobile App": 120.0}}
     assert decision_body("approve", "ana", "ok", hours, PROPOSAL) == {"action": "approve", "reviewer": "ana", "comment": "ok"}
+
+
+def test_hours_input_max_is_the_api_cap_unless_the_proposal_is_above_it():
+    assert hours_input_max(207.0) == 5000.0
+    # The proposal adds a 15% contingency, so it can exceed the cap; the input must still show it.
+    assert hours_input_max(5750.0) == 5750.0
 
 
 def test_delivered_trace_id_skips_the_violate_run(tmp_path):

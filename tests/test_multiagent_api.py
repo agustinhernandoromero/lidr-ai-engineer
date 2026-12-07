@@ -153,6 +153,36 @@ async def test_resume_errors(api):
     assert (await client.get(f"{BASE}/{estimation_id}")).json()["status"] == "awaiting_human_review"
 
 
+def adjust_body(hours: str) -> dict:
+    body = '{"action": "adjust", "reviewer": "ana", "component_hours": {"SAP integration": ' + hours + "}}"
+    return {"content": body, "headers": {"content-type": "application/json"}}
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("hours", ["5001", "1e308"])
+async def test_resume_rejects_hours_beyond_the_cap_and_keeps_the_pause(api, hours):
+    client, holder = api
+    estimation_id = (await paused(client, holder))["estimation_id"]
+
+    response = await client.post(f"{BASE}/{estimation_id}/resume", **adjust_body(hours))
+
+    assert response.status_code == 422
+    assert (await client.get(f"{BASE}/{estimation_id}")).json()["status"] == "awaiting_human_review"
+
+
+@pytest.mark.asyncio
+async def test_resume_with_infinity_is_rejected_before_resuming(api):
+    """Infinity is not JSON (RFC 8259) but json.loads accepts it. The decision is rejected before the
+    graph resumes; FastAPI cannot render inf in the 422 body (ValueError), so the answer is a 500."""
+    client, holder = api
+    estimation_id = (await paused(client, holder))["estimation_id"]
+
+    with pytest.raises(ValueError, match="not JSON compliant: inf"):
+        await client.post(f"{BASE}/{estimation_id}/resume", **adjust_body("Infinity"))
+
+    assert (await client.get(f"{BASE}/{estimation_id}")).json()["status"] == "awaiting_human_review"
+
+
 @pytest.mark.asyncio
 async def test_estimation_id_from_the_caller(api):
     client, holder = api

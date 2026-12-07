@@ -43,7 +43,7 @@ las reglas; con solo reglas, el sistema sería el grafo de la sesión 13 escrito
 | `budget_searcher` | 1.ª ronda: la consulta de cada componente. 2.ª ronda: la `alternative_query`, solo para los componentes sin referencia a 0,36 o menos | `search_budgets` (lectura) | 0 |
 | `estimate_generator` | `calculate_estimate` con las referencias a 0,36 o menos de todas las rondas, sin repetir id | `calculate_estimate` (cálculo puro) | 0 |
 | `coherence_validator` | `validate_estimate`: confianza, señales y motivos | `validate_estimate` (lectura) | 0 |
-| `human_review_gate` | Pausa con `interrupt()` si hay alguna señal; al reanudar, valida la decisión | ninguna | 0 |
+| `human_review_gate` | Pausa con `interrupt()` si hay alguna señal; al reanudar, guarda la decisión (la ruta `resume` la valida antes de reanudar) | ninguna | 0 |
 | `finalize` | Aplica la decisión y fija el estado final | ninguna | 0 |
 
 Las concesiones están en `AGENT_TOOL_GRANTS` (`app/multiagent/security.py`). Al compilar el grafo y
@@ -98,7 +98,7 @@ campos más: `confidence`, `validation`, `review_payload`, `routing_trail`, `hum
 |---|---|
 | `validated` | Sin señales: no hizo falta revisión |
 | `awaiting_human_review` | En pausa. `review_payload` lleva la estimación propuesta, los motivos, cada componente con su banda y sus referencias, y el rango histórico |
-| `approved` · `adjusted` · `rejected` | Decisión del revisor. Con `adjust`, `component_hours` cambia las horas de los componentes que se nombran |
+| `approved` · `adjusted` · `rejected` | Decisión del revisor. Con `adjust`, `component_hours` cambia las horas de los componentes que se nombran (entre 0 y 5000 h cada uno; fuera de ese rango, 422) |
 | `failed` | Acción denegada por la guardia o límite de 12 decisiones |
 
 ```bash
@@ -221,8 +221,9 @@ lugar de la Responses API de OpenAI.
   referencia histórica. La traza los muestra como `UNBUDGETED` junto a las horas del revisor.
 - Los dos grafos comparten el checkpointer y el `estimation_id` es el `thread_id`, sin prefijo por
   grafo. No chocan al escribir: la sesión 13 genera sus propios uuid y la ruta multi-agente
-  responde 409 a un id ya usado. Pero `GET /api/v1/estimate/graph/{id}` con el id de una ejecución
-  multi-agente la leería como si fuera de la sesión 13.
+  responde 409 a un id ya usado. Pero `GET /api/v1/estimate/graph/{id}` no distingue el id de una
+  ejecución multi-agente: si está en pausa responde 200 con `status` vacío, y si ha terminado da 500,
+  porque `approved`, `adjusted`, `rejected` y `failed` no están en el contrato de la sesión 13.
 
 ## Sesión 13: el flujo de estimación como grafo de LangGraph
 
@@ -877,19 +878,19 @@ RUN_LIVE_TESTS=1 uv run pytest -m live -v -s -p no:logging
 
 ### Tests de la sesión 14
 
-120 tests. Todos corren sin red ni coste (LLM y herramientas falsos, `InMemorySaver`) salvo dos,
+130 tests. Todos corren sin red ni coste (LLM y herramientas falsos, `InMemorySaver`) salvo dos,
 que necesitan el Postgres de `docker compose`.
 
 | Fichero | Qué comprueba |
 |---|---|
-| `test_multiagent_tools.py` (9) | `validate_estimate`: cobertura, bandas de distancia, rango histórico y señales |
+| `test_multiagent_tools.py` (11) | `validate_estimate`: cobertura, bandas de distancia, rango histórico y señales |
 | `test_multiagent_security.py` (17) | Concesiones, orden de las comprobaciones de la guardia, `ScopedTools` y eventos de auditoría |
 | `test_multiagent_agents.py` (10) | Los cuatro especialistas; la segunda ronda solo busca lo que no tiene referencia |
 | `test_multiagent_supervisor.py` (23) | Las ocho reglas, el modelo solo en el punto de juicio y su fallback |
-| `test_multiagent_review.py` (25) | Cuándo pausar, `review_payload`, validación de la decisión, `finalize` y la auditoría de la decisión |
+| `test_multiagent_review.py` (29) | Cuándo pausar, `review_payload`, validación de la decisión (con el tope de horas), `finalize` y la auditoría de la decisión |
 | `test_multiagent_graph.py` (10) | Ejecuciones completas: sin pausa, pausa y reanudación, acción denegada, ejecuciones concurrentes |
-| `test_multiagent_api.py` (11) | El contrato: 200, 404, 409, 422, 502 y 503, y un solo saver para los dos grafos |
-| `test_multiagent_trace.py` (5) · `test_multiagent_view.py` (7) | La traza, la decisión del revisor en la auditoría y la pestaña de Streamlit (con la traza por defecto) |
+| `test_multiagent_api.py` (14) | El contrato: 200, 404, 409, 422, 502 y 503, y un solo saver para los dos grafos |
+| `test_multiagent_trace.py` (5) · `test_multiagent_view.py` (8) | La traza, la decisión del revisor en la auditoría y la pestaña de Streamlit (con la traza por defecto) |
 | `test_run_multiagent_s14.py` (1) | `--violate`: la denegación dentro de una ejecución completa, a $0 |
 | `test_multiagent_checkpointer_db.py` (1, Postgres) | La pausa sobrevive a un reinicio y se reanuda desde Postgres |
 | `test_pgvector_db.py` (1 de la sesión 14, Postgres) | `historical_project_totals()` suma los componentes de cada presupuesto |
