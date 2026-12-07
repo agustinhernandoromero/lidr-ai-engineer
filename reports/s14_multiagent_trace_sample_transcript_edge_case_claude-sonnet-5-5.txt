@@ -1,0 +1,287 @@
+S14 MULTI-AGENT TRACE  on sample_transcript_edge_case.txt
+model=claude-sonnet-5-5  service=ai-service  spans=160  exported by Logfire (OpenTelemetry, send_to_logfire=False) to this file
+
+RESULT AFTER THE FIRST REQUEST
+  estimation_id=a8680ed7d6e04d09831b23ac56fbfab9  status=awaiting_human_review  prompt=multiagent-v1
+  requirements: 16   components: 11
+    - Telemetry ingestion and distribution backend [backend]  query: backend that collects telemetry from ground station antennas and distributes it to consumers
+    - High-throughput event processing [data]  query: streaming event processing handling hundreds of thousands of events per second with peak load
+    - QKD encrypted link integration [integration]  query: quantum key distribution hardware integration through C SDK to encrypt a data link
+    - Customs mainframe integration [integration]  query: integration with legacy COBOL mainframe exchanging fixed-length files over FTP in proprietary format
+    - Antenna status dashboard [frontend]  query: real-time web dashboard showing equipment status of antennas
+    - Multilanguage user interface [frontend]  query: internationalization of web application UI in six languages
+    - Iris biometric login and custom driver [integration]  query: iris scan biometric authentication login with custom driver for discontinued readers
+    - HSM key management [infrastructure]  query: cryptographic key storage in FIPS 140-2 Level 3 hardware security module
+    - User management and roles [backend]  query: user management with role-based access control
+    - Monthly reporting [backend]  query: automated monthly report generation
+    - SOC2 compliance [other]  query: SOC2 certification preparation with security controls, logging and audit evidence
+  usage: 3 LLM calls, 4440 input + 1419 output tokens, 0.02307 $
+  confidence=0.455  pending_nodes=['human_review_gate']
+
+REVIEW PAYLOAD
+  confidence=0.455 threshold=0.6  signals: low_confidence, no_precedent
+  reason: confidence 0.46 is below the threshold 0.60
+  reason: no comparable historical budget for: QKD encrypted link integration, Multilanguage user interface, Iris biometric login and custom driver, HSM key management, User management and roles, SOC2 compliance
+  historical range: 70-1080 h (past projects 140-720 h, tolerance 50%)
+  proposed estimate: total=810.6h (40,530 EUR) across 11 components; unbudgeted: QKD encrypted link integration, Multilanguage user interface, Iris biometric login and custom driver, HSM key management, User management and roles, SOC2 compliance
+    Telemetry ingestion and distribution backend: 195.5 h  band=related best=0.324  references: BUD-2024-013::TELE-001 d=0.324 170h, BUD-2024-013::SCADA-003 d=0.377 130h, BUD-2024-013::PRED-002 d=0.396 200h, BUD-2024-001::AUTH-001 d=0.41 120h, BUD-2024-016::MONO-001 d=0.421 520h
+    High-throughput event processing: 212.7 h  band=related best=0.342  references: BUD-2024-003::FRAUD-002 d=0.342 200h, BUD-2024-013::TELE-001 d=0.36 170h, BUD-2024-010::INGEST-001 d=0.361 180h, BUD-2024-015::DR-002 d=0.368 200h, BUD-2024-016::MONO-001 d=0.397 520h
+    QKD encrypted link integration: 0.0 h  band=none best=0.396  references: BUD-2024-016::MONO-002 d=0.396 200h, BUD-2024-003::GATE-001 d=0.41 220h, BUD-2024-009::VIDEO-003 d=0.412 160h, BUD-2024-001::NOTIF-004 d=0.413 60h, BUD-2024-013::SCADA-003 d=0.414 130h, BUD-2024-016::MONO-001 d=0.438 520h, BUD-2024-009::FHIR-001 d=0.443 190h, BUD-2024-010::INGEST-001 d=0.444 180h, BUD-2024-004::MKT-002 d=0.445 100h, BUD-2024-002::SIGN-003 d=0.449 80h
+    Customs mainframe integration: 230.0 h  band=related best=0.32  references: BUD-2024-016::MONO-002 d=0.32 200h, BUD-2024-016::MONO-001 d=0.361 520h, BUD-2024-009::FHIR-001 d=0.368 190h, BUD-2024-003::RECON-003 d=0.368 120h, BUD-2024-013::SCADA-003 d=0.372 130h
+    Antenna status dashboard: 109.2 h  band=related best=0.341  references: BUD-2024-013::SCADA-003 d=0.341 130h, BUD-2024-003::DASH-004 d=0.352 60h, BUD-2024-010::CARE-003 d=0.369 150h, BUD-2024-013::TELE-001 d=0.38 170h, BUD-2024-007::INV-003 d=0.393 120h
+    Multilanguage user interface: 0.0 h  band=none best=0.4  references: BUD-2024-016::MONO-002 d=0.4 200h, BUD-2024-005::STORE-004 d=0.406 60h, BUD-2024-012::EDC-001 d=0.408 180h, BUD-2024-016::MONO-001 d=0.414 520h, BUD-2024-002::ORIG-002 d=0.429 180h, BUD-2024-005::CATALOG-001 d=0.431 150h, BUD-2024-006::VENDOR-001 d=0.437 130h, BUD-2024-006::DISP-004 d=0.447 100h
+    Iris biometric login and custom driver: 0.0 h  band=none best=0.4  references: BUD-2024-009::CONSENT-004 d=0.4 60h, BUD-2024-012::EDC-001 d=0.412 180h, BUD-2024-017::MVP-001 d=0.413 16h, BUD-2024-006::VENDOR-001 d=0.419 130h, BUD-2024-001::AUTH-001 d=0.429 120h, BUD-2024-001::PSD2-002 d=0.433 160h, BUD-2024-002::ORIG-002 d=0.44 180h, BUD-2024-016::MONO-001 d=0.442 520h, BUD-2024-014::WMS-001 d=0.449 220h, BUD-2024-001::TXN-003 d=0.453 140h
+    HSM key management: 0.0 h  band=none best=0.39  references: BUD-2024-009::CONSENT-004 d=0.39 60h, BUD-2024-009::VIDEO-003 d=0.414 160h, BUD-2024-002::SIGN-003 d=0.418 80h, BUD-2024-013::SCADA-003 d=0.42 130h, BUD-2024-009::FHIR-001 d=0.428 190h, BUD-2024-001::TXN-003 d=0.462 140h, BUD-2024-003::GATE-001 d=0.48 220h, BUD-2024-001::NOTIF-004 d=0.486 60h, BUD-2024-016::MONO-001 d=0.491 520h
+    User management and roles: 0.0 h  band=none best=0.392  references: BUD-2024-001::AUTH-001 d=0.392 120h, BUD-2024-009::CONSENT-004 d=0.398 60h, BUD-2024-012::EDC-001 d=0.409 180h, BUD-2024-014::WMS-001 d=0.415 220h, BUD-2024-004::ONB-003 d=0.415 80h, BUD-2024-001::PSD2-002 d=0.419 160h, BUD-2024-006::VENDOR-001 d=0.436 130h, BUD-2024-016::MONO-001 d=0.468 520h
+    Monthly reporting: 63.2 h  band=related best=0.337  references: BUD-2024-002::REPORT-004 d=0.337 60h, BUD-2024-014::KPI-004 d=0.351 50h, BUD-2024-008::RET-001 d=0.395 140h, BUD-2024-002::ORIG-002 d=0.396 180h, BUD-2024-002::SCORE-001 d=0.398 200h
+    SOC2 compliance: 0.0 h  band=none best=0.367  references: BUD-2024-009::CONSENT-004 d=0.367 60h, BUD-2024-001::TXN-003 d=0.4 140h, BUD-2024-001::NOTIF-004 d=0.419 60h, BUD-2024-012::EDC-001 d=0.419 180h, BUD-2024-016::MONO-001 d=0.42 520h, BUD-2024-004::ONB-003 d=0.425 80h, BUD-2024-002::REPORT-004 d=0.426 60h, BUD-2024-001::AUTH-001 d=0.443 120h
+
+RESULT AFTER RESUME
+  decision: adjust by s14-script  hours: {'QKD encrypted link integration': 140.0, 'Multilanguage user interface': 140.0, 'Iris biometric login and custom driver': 140.0, 'HSM key management': 140.0, 'User management and roles': 140.0, 'SOC2 compliance': 140.0}  comment: sin precedente: mediana histórica por componente (140 h)
+  estimation_id=a8680ed7d6e04d09831b23ac56fbfab9  status=adjusted  prompt=multiagent-v1
+  requirements: 16   components: 11
+    - Telemetry ingestion and distribution backend [backend]  query: backend that collects telemetry from ground station antennas and distributes it to consumers
+    - High-throughput event processing [data]  query: streaming event processing handling hundreds of thousands of events per second with peak load
+    - QKD encrypted link integration [integration]  query: quantum key distribution hardware integration through C SDK to encrypt a data link
+    - Customs mainframe integration [integration]  query: integration with legacy COBOL mainframe exchanging fixed-length files over FTP in proprietary format
+    - Antenna status dashboard [frontend]  query: real-time web dashboard showing equipment status of antennas
+    - Multilanguage user interface [frontend]  query: internationalization of web application UI in six languages
+    - Iris biometric login and custom driver [integration]  query: iris scan biometric authentication login with custom driver for discontinued readers
+    - HSM key management [infrastructure]  query: cryptographic key storage in FIPS 140-2 Level 3 hardware security module
+    - User management and roles [backend]  query: user management with role-based access control
+    - Monthly reporting [backend]  query: automated monthly report generation
+    - SOC2 compliance [other]  query: SOC2 certification preparation with security controls, logging and audit evidence
+  estimate: 1650.6 h = 82,530 EUR (median of references within distance 0.36 + 15 % contingency, 50 EUR/h)
+    Telemetry ingestion and distribution backend: 195.5 h = 9,775 EUR (1 reference: BUD-2024-013::TELE-001)
+    High-throughput event processing: 212.7 h = 10,635 EUR (2 references: BUD-2024-003::FRAUD-002, BUD-2024-013::TELE-001)
+    QKD encrypted link integration: 140.0 h = 7,000 EUR (0 references: -)  UNBUDGETED
+    Customs mainframe integration: 230.0 h = 11,500 EUR (1 reference: BUD-2024-016::MONO-002)
+    Antenna status dashboard: 109.2 h = 5,460 EUR (2 references: BUD-2024-003::DASH-004, BUD-2024-013::SCADA-003)
+    Multilanguage user interface: 140.0 h = 7,000 EUR (0 references: -)  UNBUDGETED
+    Iris biometric login and custom driver: 140.0 h = 7,000 EUR (0 references: -)  UNBUDGETED
+    HSM key management: 140.0 h = 7,000 EUR (0 references: -)  UNBUDGETED
+    User management and roles: 140.0 h = 7,000 EUR (0 references: -)  UNBUDGETED
+    Monthly reporting: 63.2 h = 3,160 EUR (2 references: BUD-2024-002::REPORT-004, BUD-2024-014::KPI-004)
+    SOC2 compliance: 140.0 h = 7,000 EUR (0 references: -)  UNBUDGETED
+  usage: 3 LLM calls, 4440 input + 1419 output tokens, 0.02307 $
+  proposed 810.6 h -> final 1650.6 h (adjusted by reviewer: QKD encrypted link integration, Multilanguage user interface, Iris biometric login and custom driver, HSM key management, User management and roles, SOC2 compliance)
+  read back: GET /api/v1/estimate/multiagent/a8680ed7d6e04d09831b23ac56fbfab9 from the checkpointer returned the same result: True
+
+ROUTING (supervisor decisions)
+  step  decided_by     next_agent              reason
+     1  rule           requirements_extractor  requirements have not been extracted yet
+     2  rule           budget_searcher         budgets have not been searched yet
+     3  rule           estimate_generator      the estimate is missing or older than the last search
+     4  rule           coherence_validator     the estimate has not been validated since the last search
+     5  model          budget_searcher         Multilanguage user interface, User management and roles, and SOC2 compliance are common consultancy work that a broader wording could plausibly match (distances 0.367-0.40), and no alternative wording has been tried yet, so one more search round is justified even though QKD encrypted link integration and Iris biometric login and custom driver may have no precedent.
+     6  rule           estimate_generator      the estimate is missing or older than the last search
+     7  rule           coherence_validator     the estimate has not been validated since the last search
+     8  rule           human_review_gate       validation raised signals and no further search is possible
+
+PER AGENT
+  graph run a8680ed7d6e04d09831b23ac56fbfab9
+    agent                                     ms   % run    LLM in/out   SQL  HTTP
+    agent: requirements_extractor        11189.8    55.6     3369/1287     0     0
+    agent: budget_searcher                3996.5    19.9             -    29    11
+    agent: estimate_generator                0.9     0.0             -     0     0
+    agent: coherence_validator              31.4     0.2             -     1     0
+    agent: budget_searcher                2034.2    10.1             -    12     6
+    agent: estimate_generator                0.6     0.0             -     0     0
+    agent: coherence_validator               3.8     0.0             -     1     0
+    review: human_review_gate                3.8     0.0             -     0     0
+    supervisor.route (8 decisions)        2487.8    12.4      1071/132     0     0
+    checkpointer (between agents)           32.4     0.2             -    52     0
+    graph run (total)                    20110.9   100.0
+
+  graph resume a8680ed7d6e04d09831b23ac56fbfab9  action=adjust
+    agent                                     ms   % run    LLM in/out   SQL  HTTP
+    review: human_review_gate                0.8     0.6             -     0     0
+    review: finalize                         1.0     0.8             -     0     0
+    checkpointer (between agents)           14.8    12.2             -     9     0
+    graph resume (total)                   121.5   100.0
+
+AUDIT (structlog events of the action guard and of the reviewer's decision)
+  agent_action    budget_searcher       search_budgets      allowed=True     569.2 ms  5 items: Sensor telemetry ingestion (BUD-2024-013::TELE-001, 170h, d=0.324); SCADA dashboard integration (BUD-2024-013::SCADA-003, 130h, d=0.377); Predictive maintenance models (BUD-2024-013::PRED-002, 200h, d=0.396); OAuth 2.0 authentication backend (BUD-2024-001::AUTH-001, 120h, d=0.41); Core banking ledger extraction and strangler migration (BUD-2024-016::MONO-001, 520h, d=0.421)
+  agent_action    budget_searcher       search_budgets      allowed=True     361.9 ms  5 items: Real-time fraud detection (BUD-2024-003::FRAUD-002, 200h, d=0.342); Demand-response engine (BUD-2024-015::DR-002, 200h, d=0.368); Core banking ledger extraction and strangler migration (BUD-2024-016::MONO-001, 520h, d=0.397); Wearable data ingestion (BUD-2024-010::INGEST-001, 180h, d=0.361); Sensor telemetry ingestion (BUD-2024-013::TELE-001, 170h, d=0.36)
+  agent_action    budget_searcher       search_budgets      allowed=True     348.8 ms  5 items: SCADA dashboard integration (BUD-2024-013::SCADA-003, 130h, d=0.414); FHIR integration layer (BUD-2024-009::FHIR-001, 190h, d=0.443); E-signature integration (BUD-2024-002::SIGN-003, 80h, d=0.449); Market data ingestion (BUD-2024-004::MKT-002, 100h, d=0.445); Wearable data ingestion (BUD-2024-010::INGEST-001, 180h, d=0.444)
+  agent_action    budget_searcher       search_budgets      allowed=True     361.3 ms  5 items: Anti-corruption layer to legacy channels (BUD-2024-016::MONO-002, 200h, d=0.32); Core banking ledger extraction and strangler migration (BUD-2024-016::MONO-001, 520h, d=0.361); FHIR integration layer (BUD-2024-009::FHIR-001, 190h, d=0.368); SCADA dashboard integration (BUD-2024-013::SCADA-003, 130h, d=0.372); Settlement reconciliation (BUD-2024-003::RECON-003, 120h, d=0.368)
+  agent_action    budget_searcher       search_budgets      allowed=True     334.9 ms  5 items: Merchant dashboard (BUD-2024-003::DASH-004, 60h, d=0.352); SCADA dashboard integration (BUD-2024-013::SCADA-003, 130h, d=0.341); Care team dashboard (BUD-2024-010::CARE-003, 150h, d=0.369); Real-time inventory sync (BUD-2024-007::INV-003, 120h, d=0.393); Sensor telemetry ingestion (BUD-2024-013::TELE-001, 170h, d=0.38)
+  agent_action    budget_searcher       search_budgets      allowed=True     338.5 ms  5 items: Storefront PWA (BUD-2024-005::STORE-004, 60h, d=0.406); Core banking ledger extraction and strangler migration (BUD-2024-016::MONO-001, 520h, d=0.414); Loan origination workflow (BUD-2024-002::ORIG-002, 180h, d=0.429); Anti-corruption layer to legacy channels (BUD-2024-016::MONO-002, 200h, d=0.4); Electronic data capture forms (BUD-2024-012::EDC-001, 180h, d=0.408)
+  agent_action    budget_searcher       search_budgets      allowed=True     323.2 ms  5 items: Login page (BUD-2024-017::MVP-001, 16h, d=0.413); OAuth 2.0 authentication backend (BUD-2024-001::AUTH-001, 120h, d=0.429); PSD2 open banking connectors (BUD-2024-001::PSD2-002, 160h, d=0.433); Warehouse management core (BUD-2024-014::WMS-001, 220h, d=0.449); Transaction ledger service (BUD-2024-001::TXN-003, 140h, d=0.453)
+  agent_action    budget_searcher       search_budgets      allowed=True     323.4 ms  5 items: Transaction ledger service (BUD-2024-001::TXN-003, 140h, d=0.462); Payment gateway core (BUD-2024-003::GATE-001, 220h, d=0.48); Consent and audit module (BUD-2024-009::CONSENT-004, 60h, d=0.469); Push and email notifications (BUD-2024-001::NOTIF-004, 60h, d=0.486); Core banking ledger extraction and strangler migration (BUD-2024-016::MONO-001, 520h, d=0.491)
+  agent_action    budget_searcher       search_budgets      allowed=True     359.0 ms  5 items: OAuth 2.0 authentication backend (BUD-2024-001::AUTH-001, 120h, d=0.392); Electronic data capture forms (BUD-2024-012::EDC-001, 180h, d=0.409); Warehouse management core (BUD-2024-014::WMS-001, 220h, d=0.415); PSD2 open banking connectors (BUD-2024-001::PSD2-002, 160h, d=0.419); Consent and audit module (BUD-2024-009::CONSENT-004, 60h, d=0.404)
+  agent_action    budget_searcher       search_budgets      allowed=True     336.4 ms  5 items: Regulatory reporting export (BUD-2024-002::REPORT-004, 60h, d=0.337); Operations KPI reporting (BUD-2024-014::KPI-004, 50h, d=0.351); Loan origination workflow (BUD-2024-002::ORIG-002, 180h, d=0.396); Returns portal (BUD-2024-008::RET-001, 140h, d=0.395); Credit scoring engine (BUD-2024-002::SCORE-001, 200h, d=0.398)
+  agent_action    budget_searcher       search_budgets      allowed=True     338.6 ms  5 items: Consent and audit module (BUD-2024-009::CONSENT-004, 60h, d=0.367); Transaction ledger service (BUD-2024-001::TXN-003, 140h, d=0.4); Core banking ledger extraction and strangler migration (BUD-2024-016::MONO-001, 520h, d=0.42); Push and email notifications (BUD-2024-001::NOTIF-004, 60h, d=0.419); Electronic data capture forms (BUD-2024-012::EDC-001, 180h, d=0.419)
+  agent_action    estimate_generator    calculate_estimate  allowed=True       0.2 ms  total=810.6h (40,530 EUR) across 11 components; unbudgeted: QKD encrypted link integration, Multilanguage user interface, Iris biometric login and custom driver, HSM key management, User management and roles, SOC2 compliance
+  agent_action    coherence_validator   validate_estimate   allowed=True      30.6 ms  confidence=0.455 signals=low_confidence, no_precedent
+  agent_action    budget_searcher       search_budgets      allowed=True     326.6 ms  5 items: Anti-corruption layer to legacy channels (BUD-2024-016::MONO-002, 200h, d=0.396); Telemedicine video sessions (BUD-2024-009::VIDEO-003, 160h, d=0.412); Push and email notifications (BUD-2024-001::NOTIF-004, 60h, d=0.413); Core banking ledger extraction and strangler migration (BUD-2024-016::MONO-001, 520h, d=0.438); Payment gateway core (BUD-2024-003::GATE-001, 220h, d=0.41)
+  agent_action    budget_searcher       search_budgets      allowed=True     340.8 ms  5 items: Anti-corruption layer to legacy channels (BUD-2024-016::MONO-002, 200h, d=0.4); Product catalog API (BUD-2024-005::CATALOG-001, 150h, d=0.431); Core banking ledger extraction and strangler migration (BUD-2024-016::MONO-001, 520h, d=0.435); Vendor onboarding and KYC (BUD-2024-006::VENDOR-001, 130h, d=0.437); Dispute and refund handling (BUD-2024-006::DISP-004, 100h, d=0.447)
+  agent_action    budget_searcher       search_budgets      allowed=True     323.1 ms  5 items: Consent and audit module (BUD-2024-009::CONSENT-004, 60h, d=0.4); Electronic data capture forms (BUD-2024-012::EDC-001, 180h, d=0.412); Vendor onboarding and KYC (BUD-2024-006::VENDOR-001, 130h, d=0.419); Loan origination workflow (BUD-2024-002::ORIG-002, 180h, d=0.44); Core banking ledger extraction and strangler migration (BUD-2024-016::MONO-001, 520h, d=0.442)
+  agent_action    budget_searcher       search_budgets      allowed=True     357.2 ms  5 items: Telemedicine video sessions (BUD-2024-009::VIDEO-003, 160h, d=0.414); E-signature integration (BUD-2024-002::SIGN-003, 80h, d=0.418); SCADA dashboard integration (BUD-2024-013::SCADA-003, 130h, d=0.42); Consent and audit module (BUD-2024-009::CONSENT-004, 60h, d=0.39); FHIR integration layer (BUD-2024-009::FHIR-001, 190h, d=0.428)
+  agent_action    budget_searcher       search_budgets      allowed=True     347.8 ms  5 items: Client onboarding and risk profiling (BUD-2024-004::ONB-003, 80h, d=0.415); Consent and audit module (BUD-2024-009::CONSENT-004, 60h, d=0.398); PSD2 open banking connectors (BUD-2024-001::PSD2-002, 160h, d=0.441); Vendor onboarding and KYC (BUD-2024-006::VENDOR-001, 130h, d=0.436); Core banking ledger extraction and strangler migration (BUD-2024-016::MONO-001, 520h, d=0.468)
+  agent_action    budget_searcher       search_budgets      allowed=True     337.9 ms  5 items: Consent and audit module (BUD-2024-009::CONSENT-004, 60h, d=0.382); OAuth 2.0 authentication backend (BUD-2024-001::AUTH-001, 120h, d=0.443); Electronic data capture forms (BUD-2024-012::EDC-001, 180h, d=0.422); Regulatory reporting export (BUD-2024-002::REPORT-004, 60h, d=0.426); Client onboarding and risk profiling (BUD-2024-004::ONB-003, 80h, d=0.425)
+  agent_action    estimate_generator    calculate_estimate  allowed=True       0.2 ms  total=810.6h (40,530 EUR) across 11 components; unbudgeted: QKD encrypted link integration, Multilanguage user interface, Iris biometric login and custom driver, HSM key management, User management and roles, SOC2 compliance
+  agent_action    coherence_validator   validate_estimate   allowed=True       3.3 ms  confidence=0.455 signals=low_confidence, no_precedent
+  human_decision  s14-script            adjust              status=adjusted  total 810.6 -> 1650.6 h  hours: QKD encrypted link integration=140.0, Multilanguage user interface=140.0, Iris biometric login and custom driver=140.0, HSM key management=140.0, User management and roles=140.0, SOC2 compliance=140.0  comment: sin precedente: mediana histórica por componente (140 h)
+
+SPAN TREE (HTTP request -> graph run/resume -> supervisor, agents, review -> model calls, SQL, HTTP)
+  POST /api/v1/estimate/multiagent  [200]                                                    21303.1 ms
+    SQL CREATE SCHEMA IF NOT EXISTS langgraph                                                    2.0 ms
+    SQL CREATE TABLE IF NOT EXISTS checkpoint_migrations ( v INTEGER PRIMARY KEY                 2.1 ms
+    SQL SELECT v FROM checkpoint_migrations ORDER BY v DESC LIMIT 1                              2.4 ms
+    graph run a8680ed7d6e04d09831b23ac56fbfab9  status=awaiting_human_review llm_cost_usd=   20110.9 ms
+      SQL select thread_id, checkpoint, checkpoint_ns, checkpoint_id, parent_check               4.5 ms
+      supervisor.route                                                                           0.2 ms
+      SQL INSERT INTO checkpoint_blobs (thread_id, checkpoint_ns, channel, version               1.2 ms
+      SQL INSERT INTO checkpoint_writes (thread_id, checkpoint_ns, checkpoint_id,                0.4 ms
+      SQL INSERT INTO checkpoints (thread_id, checkpoint_ns, checkpoint_id, parent               0.3 ms
+      agent: requirements_extractor                                                          11189.8 ms
+        Message with 'claude-sonnet-5-5'  in=2030 out=442                                     4195.4 ms
+        Message with 'claude-sonnet-5-5'  in=1339 out=845                                     6988.6 ms
+        · requirements extracted  requirements=16 components=["Telemetry ingestion and distribution backend","High-throughput event processing","QKD encrypted link integration","Customs mainframe integration","Antenna status dashboard","Multilanguage user interface","Iris biometric login and custom driver","HSM key management","User management and roles","Monthly reporting","SOC2 compliance"]
+      SQL INSERT INTO checkpoint_writes (thread_id, checkpoint_ns, checkpoint_id,                0.4 ms
+      SQL INSERT INTO checkpoints (thread_id, checkpoint_ns, checkpoint_id, parent               0.5 ms
+      SQL INSERT INTO checkpoint_blobs (thread_id, checkpoint_ns, channel, version               0.3 ms
+      SQL INSERT INTO checkpoints (thread_id, checkpoint_ns, checkpoint_id, parent               0.3 ms
+      supervisor.route                                                                           0.3 ms
+      SQL INSERT INTO checkpoint_blobs (thread_id, checkpoint_ns, channel, version               0.9 ms
+      SQL INSERT INTO checkpoints (thread_id, checkpoint_ns, checkpoint_id, parent               0.5 ms
+      agent: budget_searcher                                                                  3996.5 ms
+        HTTP POST https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding     380.3 ms
+        SQL BEGIN;                                                                               1.1 ms
+        SQL select pg_catalog.version()                                                          1.0 ms
+        SQL select current_schema()                                                              1.0 ms
+        SQL show transaction isolation level                                                     0.7 ms
+        SQL show standard_conforming_strings                                                     0.8 ms
+        SQL ROLLBACK;                                                                            0.8 ms
+        SQL BEGIN;                                                                               1.0 ms
+        SQL SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content,            55.7 ms
+        SQL SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content,            13.0 ms
+        HTTP POST https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding     292.9 ms
+        SQL SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content,            47.2 ms
+        SQL SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content,             3.6 ms
+        HTTP POST https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding     285.4 ms
+        SQL SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content,            45.7 ms
+        SQL SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content,             3.1 ms
+        HTTP POST https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding     296.4 ms
+        SQL SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content,            46.7 ms
+        SQL SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content,             3.1 ms
+        HTTP POST https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding     278.5 ms
+        SQL SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content,            44.1 ms
+        SQL SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content,             2.0 ms
+        HTTP POST https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding     285.7 ms
+        SQL SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content,            43.6 ms
+        SQL SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content,             1.6 ms
+        HTTP POST https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding     256.6 ms
+        SQL SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content,            47.6 ms
+        SQL SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content,             2.2 ms
+        HTTP POST https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding     263.2 ms
+        SQL SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content,            47.1 ms
+        SQL SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content,             2.5 ms
+        HTTP POST https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding     277.3 ms
+        SQL SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content,            51.0 ms
+        SQL SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content,             3.1 ms
+        HTTP POST https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding     277.1 ms
+        SQL SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content,            46.6 ms
+        SQL SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content,             1.4 ms
+        HTTP POST https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding     276.6 ms
+        SQL SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content,            45.3 ms
+        SQL SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content,             2.0 ms
+        · budget search done  search_round=1 searches=11 matches=55
+      SQL INSERT INTO checkpoint_writes (thread_id, checkpoint_ns, checkpoint_id,                0.4 ms
+      SQL INSERT INTO checkpoint_writes (thread_id, checkpoint_ns, checkpoint_id,                0.5 ms
+      SQL INSERT INTO checkpoint_blobs (thread_id, checkpoint_ns, channel, version               0.3 ms
+      SQL INSERT INTO checkpoints (thread_id, checkpoint_ns, checkpoint_id, parent               0.3 ms
+      supervisor.route                                                                           0.1 ms
+      agent: estimate_generator                                                                  0.9 ms
+        · estimate generated  summary=total=810.6h (40,530 EUR) across 11 components; unbudgeted: QKD encrypted link integration, Multilanguage user interface, Iris biometric login and custom driver, HSM key management, User management and roles, SOC2 compliance based_on_round=1
+      SQL INSERT INTO checkpoint_blobs (thread_id, checkpoint_ns, channel, version               0.8 ms
+      SQL INSERT INTO checkpoints (thread_id, checkpoint_ns, checkpoint_id, parent               0.3 ms
+      SQL INSERT INTO checkpoint_writes (thread_id, checkpoint_ns, checkpoint_id,                0.5 ms
+      SQL INSERT INTO checkpoint_writes (thread_id, checkpoint_ns, checkpoint_id,                0.4 ms
+      supervisor.route                                                                           0.1 ms
+      agent: coherence_validator                                                                31.4 ms
+        SQL SELECT sum(CAST(chunks.metadata ->> $1::TEXT AS FLOAT)) AS sum_1 FROM ch            25.2 ms
+        · estimate validated  summary=confidence=0.455 signals=low_confidence, no_precedent
+      SQL INSERT INTO checkpoint_writes (thread_id, checkpoint_ns, checkpoint_id,                0.4 ms
+      supervisor.route                                                                        2486.7 ms
+        Message with 'claude-sonnet-5-5'  in=1071 out=132                                     2485.5 ms
+      SQL INSERT INTO checkpoint_writes (thread_id, checkpoint_ns, checkpoint_id,                0.4 ms
+      SQL INSERT INTO checkpoint_writes (thread_id, checkpoint_ns, checkpoint_id,                0.6 ms
+      SQL INSERT INTO checkpoint_blobs (thread_id, checkpoint_ns, channel, version               0.3 ms
+      SQL INSERT INTO checkpoints (thread_id, checkpoint_ns, checkpoint_id, parent               0.3 ms
+      SQL INSERT INTO checkpoint_blobs (thread_id, checkpoint_ns, channel, version               0.3 ms
+      SQL INSERT INTO checkpoints (thread_id, checkpoint_ns, checkpoint_id, parent               0.3 ms
+      SQL INSERT INTO checkpoint_blobs (thread_id, checkpoint_ns, channel, version               0.9 ms
+      SQL INSERT INTO checkpoints (thread_id, checkpoint_ns, checkpoint_id, parent               0.8 ms
+      SQL INSERT INTO checkpoint_blobs (thread_id, checkpoint_ns, channel, version               0.7 ms
+      SQL INSERT INTO checkpoints (thread_id, checkpoint_ns, checkpoint_id, parent               0.8 ms
+      agent: budget_searcher                                                                  2034.2 ms
+        HTTP POST https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding     263.1 ms
+        SQL SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content,            44.8 ms
+        SQL SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content,             2.8 ms
+        HTTP POST https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding     282.9 ms
+        SQL SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content,            43.4 ms
+        SQL SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content,             1.8 ms
+        HTTP POST https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding     255.0 ms
+        SQL SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content,            50.2 ms
+        SQL SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content,             3.5 ms
+        HTTP POST https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding     295.6 ms
+        SQL SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content,            46.9 ms
+        SQL SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content,             3.2 ms
+        HTTP POST https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding     282.3 ms
+        SQL SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content,            47.8 ms
+        SQL SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content,             2.8 ms
+        HTTP POST https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding     279.3 ms
+        SQL SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content,            45.2 ms
+        SQL SELECT chunks.id, chunks.document_id, chunks.chunk_type, chunks.content,             2.7 ms
+        · budget search done  search_round=2 searches=6 matches=30
+      SQL INSERT INTO checkpoint_writes (thread_id, checkpoint_ns, checkpoint_id,                0.4 ms
+      SQL INSERT INTO checkpoint_blobs (thread_id, checkpoint_ns, channel, version               0.3 ms
+      SQL INSERT INTO checkpoints (thread_id, checkpoint_ns, checkpoint_id, parent               0.3 ms
+      supervisor.route                                                                           0.1 ms
+      agent: estimate_generator                                                                  0.6 ms
+        · estimate generated  summary=total=810.6h (40,530 EUR) across 11 components; unbudgeted: QKD encrypted link integration, Multilanguage user interface, Iris biometric login and custom driver, HSM key management, User management and roles, SOC2 compliance based_on_round=2
+      SQL INSERT INTO checkpoint_blobs (thread_id, checkpoint_ns, channel, version               0.3 ms
+      SQL INSERT INTO checkpoints (thread_id, checkpoint_ns, checkpoint_id, parent               0.3 ms
+      SQL INSERT INTO checkpoint_writes (thread_id, checkpoint_ns, checkpoint_id,                0.4 ms
+      supervisor.route                                                                           0.1 ms
+      SQL INSERT INTO checkpoint_writes (thread_id, checkpoint_ns, checkpoint_id,                0.4 ms
+      agent: coherence_validator                                                                 3.8 ms
+        SQL SELECT sum(CAST(chunks.metadata ->> $1::TEXT AS FLOAT)) AS sum_1 FROM ch             2.0 ms
+        · estimate validated  summary=confidence=0.455 signals=low_confidence, no_precedent
+      SQL INSERT INTO checkpoint_writes (thread_id, checkpoint_ns, checkpoint_id,                0.4 ms
+      SQL INSERT INTO checkpoint_writes (thread_id, checkpoint_ns, checkpoint_id,                0.2 ms
+      supervisor.route                                                                           0.1 ms
+      review: human_review_gate                                                                  3.8 ms
+      SQL INSERT INTO checkpoint_writes (thread_id, checkpoint_ns, checkpoint_id,                0.5 ms
+      SQL INSERT INTO checkpoint_writes (thread_id, checkpoint_ns, checkpoint_id,                0.4 ms
+      SQL INSERT INTO checkpoint_writes (thread_id, checkpoint_ns, checkpoint_id,                0.4 ms
+      SQL INSERT INTO checkpoint_blobs (thread_id, checkpoint_ns, channel, version               0.3 ms
+      SQL INSERT INTO checkpoints (thread_id, checkpoint_ns, checkpoint_id, parent               0.3 ms
+      SQL INSERT INTO checkpoint_blobs (thread_id, checkpoint_ns, channel, version               0.3 ms
+      SQL INSERT INTO checkpoints (thread_id, checkpoint_ns, checkpoint_id, parent               0.3 ms
+      SQL INSERT INTO checkpoint_blobs (thread_id, checkpoint_ns, channel, version               0.7 ms
+      SQL INSERT INTO checkpoints (thread_id, checkpoint_ns, checkpoint_id, parent               0.8 ms
+      SQL INSERT INTO checkpoint_blobs (thread_id, checkpoint_ns, channel, version               0.8 ms
+      SQL INSERT INTO checkpoints (thread_id, checkpoint_ns, checkpoint_id, parent               0.8 ms
+      SQL INSERT INTO checkpoint_blobs (thread_id, checkpoint_ns, channel, version               1.0 ms
+      SQL INSERT INTO checkpoints (thread_id, checkpoint_ns, checkpoint_id, parent               1.0 ms
+      SQL select thread_id, checkpoint, checkpoint_ns, checkpoint_id, parent_check               3.5 ms
+    SQL ROLLBACK;                                                                                1.3 ms
+  POST /api/v1/estimate/multiagent/a8680ed7d6e04d09831b23ac56fbfab9/resume  [200]              137.0 ms
+    SQL select thread_id, checkpoint, checkpoint_ns, checkpoint_id, parent_check                 4.1 ms
+    graph resume a8680ed7d6e04d09831b23ac56fbfab9                                              121.5 ms
+      SQL select thread_id, checkpoint, checkpoint_ns, checkpoint_id, parent_check               4.7 ms
+      review: human_review_gate                                                                  0.8 ms
+      SQL INSERT INTO checkpoint_writes (thread_id, checkpoint_ns, checkpoint_id,                0.2 ms
+      review: finalize                                                                           1.0 ms
+      SQL INSERT INTO checkpoint_writes (thread_id, checkpoint_ns, checkpoint_id,                0.3 ms
+      SQL INSERT INTO checkpoint_blobs (thread_id, checkpoint_ns, channel, version               0.3 ms
+      SQL INSERT INTO checkpoints (thread_id, checkpoint_ns, checkpoint_id, parent               0.4 ms
+      SQL INSERT INTO checkpoint_writes (thread_id, checkpoint_ns, checkpoint_id,                0.4 ms
+      SQL INSERT INTO checkpoint_blobs (thread_id, checkpoint_ns, channel, version               0.4 ms
+      SQL INSERT INTO checkpoints (thread_id, checkpoint_ns, checkpoint_id, parent               0.3 ms
+      SQL select thread_id, checkpoint, checkpoint_ns, checkpoint_id, parent_check               7.7 ms
+  GET /api/v1/estimate/multiagent/a8680ed7d6e04d09831b23ac56fbfab9  [200]                        7.8 ms
+    SQL select thread_id, checkpoint, checkpoint_ns, checkpoint_id, parent_check                 3.3 ms

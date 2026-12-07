@@ -1,0 +1,381 @@
+{
+  "first": {
+    "estimation_id": "3061af7df5f543d087f589c6da19130e",
+    "status": "failed",
+    "estimate": null,
+    "review_reasons": [],
+    "review_note": null,
+    "requirements": [
+      "Ingest antenna telemetry",
+      "Send traffic reports to customs"
+    ],
+    "components": [
+      {
+        "name": "Antenna telemetry ingestion",
+        "category": "backend",
+        "search_query": "telemetry ingestion pipeline",
+        "alternative_query": "data ingestion pipeline"
+      },
+      {
+        "name": "Customs mainframe integration",
+        "category": "integration",
+        "search_query": "integration with the legacy customs mainframe, fixed-length records sent over FTP, fixed-length records sent over FTP, fixed-length records sent over FTP, fixed-length records sent over FTP, fixed-length records sent over FTP, fixed-length records sent over FTP, fixed-length records sent over FTP, fixed-length records sent over FTP, fixed-length records sent over FTP, fixed-length records sent over FTP, fixed-length records sent over FTP, fixed-length records sent over FTP, fixed-length records sent over FTP, fixed-length records sent over FTP,",
+        "alternative_query": "legacy mainframe file integration"
+      }
+    ],
+    "errors": [
+      "budget_searcher: action denied: search_budgets query must be 1-500 characters"
+    ],
+    "llm_calls": [
+      {
+        "node": "extract_requirements",
+        "model": "claude-sonnet-5-5",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0
+      },
+      {
+        "node": "classify_components",
+        "model": "claude-sonnet-5-5",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0
+      }
+    ],
+    "usage": {
+      "llm_calls": 2,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0.0
+    },
+    "prompt_version": "multiagent-v1",
+    "pending_nodes": [],
+    "confidence": null,
+    "validation": null,
+    "review_payload": null,
+    "routing_trail": [
+      {
+        "step": 1,
+        "next_agent": "requirements_extractor",
+        "reason": "requirements have not been extracted yet",
+        "decided_by": "rule"
+      },
+      {
+        "step": 2,
+        "next_agent": "budget_searcher",
+        "reason": "budgets have not been searched yet",
+        "decided_by": "rule"
+      },
+      {
+        "step": 3,
+        "next_agent": "finalize",
+        "reason": "a specialist failed; closing the run",
+        "decided_by": "rule"
+      }
+    ],
+    "human_decision": null,
+    "proposed_estimate": null
+  },
+  "resumed": null,
+  "stored": {
+    "estimation_id": "3061af7df5f543d087f589c6da19130e",
+    "status": "failed",
+    "estimate": null,
+    "review_reasons": [],
+    "review_note": null,
+    "requirements": [
+      "Ingest antenna telemetry",
+      "Send traffic reports to customs"
+    ],
+    "components": [
+      {
+        "name": "Antenna telemetry ingestion",
+        "category": "backend",
+        "search_query": "telemetry ingestion pipeline",
+        "alternative_query": "data ingestion pipeline"
+      },
+      {
+        "name": "Customs mainframe integration",
+        "category": "integration",
+        "search_query": "integration with the legacy customs mainframe, fixed-length records sent over FTP, fixed-length records sent over FTP, fixed-length records sent over FTP, fixed-length records sent over FTP, fixed-length records sent over FTP, fixed-length records sent over FTP, fixed-length records sent over FTP, fixed-length records sent over FTP, fixed-length records sent over FTP, fixed-length records sent over FTP, fixed-length records sent over FTP, fixed-length records sent over FTP, fixed-length records sent over FTP, fixed-length records sent over FTP,",
+        "alternative_query": "legacy mainframe file integration"
+      }
+    ],
+    "errors": [
+      "budget_searcher: action denied: search_budgets query must be 1-500 characters"
+    ],
+    "llm_calls": [
+      {
+        "node": "extract_requirements",
+        "model": "claude-sonnet-5-5",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0
+      },
+      {
+        "node": "classify_components",
+        "model": "claude-sonnet-5-5",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost_usd": 0.0
+      }
+    ],
+    "usage": {
+      "llm_calls": 2,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_usd": 0.0
+    },
+    "prompt_version": "multiagent-v1",
+    "pending_nodes": [],
+    "confidence": null,
+    "validation": null,
+    "review_payload": null,
+    "routing_trail": [
+      {
+        "step": 1,
+        "next_agent": "requirements_extractor",
+        "reason": "requirements have not been extracted yet",
+        "decided_by": "rule"
+      },
+      {
+        "step": 2,
+        "next_agent": "budget_searcher",
+        "reason": "budgets have not been searched yet",
+        "decided_by": "rule"
+      },
+      {
+        "step": 3,
+        "next_agent": "finalize",
+        "reason": "a specialist failed; closing the run",
+        "decided_by": "rule"
+      }
+    ],
+    "human_decision": null,
+    "proposed_estimate": null
+  },
+  "read_back_equal": true,
+  "spans": [
+    {
+      "name": "POST /api/v1/estimate/multiagent",
+      "label": "POST /api/v1/estimate/multiagent",
+      "span_id": "d29640b19e9adad6",
+      "parent_id": null,
+      "start": "2026-12-04T22:00:54.327249+00:00",
+      "duration_ms": 693.027,
+      "attributes": {
+        "logfire.span_type": "span",
+        "logfire.msg": "POST /api/v1/estimate/multiagent",
+        "http.scheme": "http",
+        "http.host": "ai-service:None",
+        "http.flavor": "1.1",
+        "http.target": "/api/v1/estimate/multiagent",
+        "http.url": "http://ai-service/api/v1/estimate/multiagent",
+        "http.method": "POST",
+        "http.server_name": "ai-service",
+        "http.user_agent": "python-httpx/0.28.1",
+        "net.peer.ip": "127.0.0.1",
+        "net.peer.port": 123,
+        "http.route": "/api/v1/estimate/multiagent",
+        "fastapi.route.name": "estimate_with_agents",
+        "fastapi.route.operation_id": "null",
+        "fastapi.arguments.start_timestamp": "2026-12-04T22:00:54.353312Z",
+        "fastapi.arguments.end_timestamp": "2026-12-04T22:00:54.354938Z",
+        "fastapi.arguments.values": "{\"payload\":{\"transcript\":\"Reunión de descubrimiento — Proyecto \\\"ORBITA\\\"\\nCliente: Ignacio Vilaseca (Director Técnico) y Rebeca Oyarzun (Responsable de Cumplimiento),\\n        Consorcio de Estaciones Terrenas del Noroeste\\nConsultor: equipo de estimación\\nFecha: primera reunión, sin documentación previa\\n\\n[00:00:06] Consultor: Gracias por el hueco. Contadnos qué tenéis en la cabeza.\\n\\n[00:00:18] Ignacio: A ver, es difícil de explicar porque nosotros mismos no lo tenemos cerrado.\\nOperamos estaciones terrenas de satélite. Lo que queremos es una plataforma que recoja la telemetría\\nde las antenas y la distribuya. Pero con una particularidad: el enlace de distribución tiene que ir\\ncifrado con distribución cuántica de claves. QKD. Tenemos ya el hardware de un fabricante suizo.\\n\\n[00:01:02] Consultor: ¿Habéis hecho algo parecido antes, vosotros o algún proveedor vuestro?\\n\\n[00:01:10] Ignacio: No. Que sepamos no lo ha hecho nadie en España con este hardware. El fabricante\\nnos da un SDK en C y poco más. La documentación es... escasa.\\n\\n[00:01:35] Rebeca: Y hay una segunda pieza que es la que a mí me quita el sueño. Tenemos que\\nenviar los partes de tráfico de las antenas a Aduanas. Y Aduanas tiene un mainframe COBOL de los\\naños ochenta. La interfaz es un fichero de longitud fija por un canal que ellos llaman \\\"el canal\\\",\\nque en realidad es un FTP con un formato propietario que nadie ha documentado nunca.\\n\\n[00:02:20] Consultor: ¿Tenéis las especificaciones de ese formato?\\n\\n[00:02:26] Rebeca: Tenemos un PDF escaneado de 1994. Y un contacto que se jubila en marzo.\\n\\n[00:03:05] Consultor: Entendido. Vamos con el tamaño. ¿Cómo de grande veis esto?\\n\\n[00:03:12] Ignacio: Hombre, esto es básicamente un formulario y cuatro pantallas. No nos\\ncompliquemos. Yo lo veo en un par de meses con dos personas.\\n\\n[00:03:40] Rebeca: Ignacio, no es un formulario.\\n\\n[00:03:44] Ignacio: Bueno, la parte visual sí. Un panel que muestre el estado de las antenas.\\n\\n[00:04:10] Rebeca: Ya, pero el panel tiene que aguantar cuatrocientos mil eventos por segundo en\\nlos picos de paso de satélite. Y tiene que estar certificado SOC2 porque nos lo exige el consorcio.\\nY en seis idiomas, porque hay socios en Portugal, Francia y Marruecos.\\n\\n[00:04:48] Consultor: Cuatrocientos mil eventos por segundo cambia bastante la conversación.\\n\\n[00:04:55] Ignacio: Bueno, en pico. De media serán... no sé. Menos. No lo hemos medido.\\n\\n[00:05:30] Consultor: ¿Y el alcance está cerrado?\\n\\n[00:05:35] Ignacio: Cerrado, cerrado... Es que según avancemos seguro que salen cosas. El consorcio\\ntiene once miembros y cada uno querrá lo suyo. Yo contaría con que crezca.\\n\\n[00:06:12] Consultor: Hablemos de la autenticación, que suele ser lo más previsible.\\n\\n[00:06:20] Rebeca: Ahí también tenemos una peculiaridad. Queremos una pantalla de login normal, sí,\\npero con nuestro propio driver biométrico. Lectura de iris con unos lectores que ya tenemos\\ninstalados en las salas de control, y las claves custodiadas en un HSM certificado FIPS 140-2\\nnivel 3. El driver hay que escribirlo nosotros porque el fabricante cerró en 2019.\\n\\n[00:07:05] Consultor: O sea, una pantalla de login, pero con un driver biométrico propio y un HSM.\\n\\n[00:07:12] Rebeca: Exacto. Pero es solo el login, eso será rapidísimo, ¿no?\\n\\n[00:07:40] Ignacio: Y luego lo típico: gestión de usuarios, roles, un informe mensual. Eso ya lo\\nhabréis hecho mil veces.\\n\\n[00:08:15] Consultor: Vale. Necesitamos revisar esto internamente antes de daros un número.\\n\\n[00:08:22] Ignacio: Pero una horquilla nos podéis dar hoy, ¿no? Para llevarla al comité del jueves.\\n\",\"estimation_id\":null}}",
+        "fastapi.arguments.errors": "[]",
+        "logfire.json_schema": "{\"type\":\"object\",\"properties\":{\"fastapi.route.name\":{},\"fastapi.route.operation_id\":{\"type\":\"null\"},\"fastapi.arguments.values\":{\"type\":\"object\",\"properties\":{\"payload\":{\"type\":\"object\",\"title\":\"MultiAgentRequest\",\"x-python-datatype\":\"PydanticModel\"}}},\"fastapi.arguments.errors\":{\"type\":\"array\"}}}",
+        "fastapi.endpoint_function.start_timestamp": "2026-12-04T22:00:54.964342Z",
+        "fastapi.endpoint_function.end_timestamp": "2026-12-04T22:00:55.019817Z",
+        "http.status_code": 200
+      }
+    },
+    {
+      "name": "graph run {thread_id}",
+      "label": "graph run 3061af7df5f543d087f589c6da19130e",
+      "span_id": "8fc10c1602c6564c",
+      "parent_id": "d29640b19e9adad6",
+      "start": "2026-12-04T22:00:54.975126+00:00",
+      "duration_ms": 44.535,
+      "attributes": {
+        "code.filepath": "app\\routers\\multiagent.py",
+        "code.function": "estimate_with_agents",
+        "code.lineno": 182,
+        "thread_id": "3061af7df5f543d087f589c6da19130e",
+        "model": "claude-sonnet-5-5",
+        "logfire.msg_template": "graph run {thread_id}",
+        "logfire.msg": "graph run 3061af7df5f543d087f589c6da19130e",
+        "logfire.span_type": "span",
+        "status": "failed",
+        "llm_cost_usd": 0.0,
+        "llm_calls": 2,
+        "logfire.json_schema": "{\"type\":\"object\",\"properties\":{\"thread_id\":{},\"model\":{},\"status\":{},\"llm_cost_usd\":{},\"llm_calls\":{}}}"
+      }
+    },
+    {
+      "name": "supervisor.route",
+      "label": "supervisor.route",
+      "span_id": "6a0d54470a794665",
+      "parent_id": "8fc10c1602c6564c",
+      "start": "2026-12-04T22:00:54.988360+00:00",
+      "duration_ms": 0.168,
+      "attributes": {
+        "code.filepath": "app\\multiagent\\supervisor.py",
+        "code.function": "supervisor",
+        "code.lineno": 160,
+        "routing_step": 1,
+        "logfire.msg_template": "supervisor.route",
+        "logfire.msg": "supervisor.route",
+        "logfire.span_type": "span",
+        "next_agent": "requirements_extractor",
+        "reason": "requirements have not been extracted yet",
+        "decided_by": "rule",
+        "logfire.json_schema": "{\"type\":\"object\",\"properties\":{\"routing_step\":{},\"next_agent\":{},\"reason\":{},\"decided_by\":{}}}"
+      }
+    },
+    {
+      "name": "agent: requirements_extractor",
+      "label": "agent: requirements_extractor",
+      "span_id": "bd4e1cf62d70beda",
+      "parent_id": "8fc10c1602c6564c",
+      "start": "2026-12-04T22:00:55.000262+00:00",
+      "duration_ms": 1.138,
+      "attributes": {
+        "code.filepath": "app\\multiagent\\agents.py",
+        "code.function": "requirements_extractor",
+        "code.lineno": 127,
+        "logfire.msg_template": "agent: requirements_extractor",
+        "logfire.msg": "agent: requirements_extractor",
+        "logfire.span_type": "span"
+      }
+    },
+    {
+      "name": "requirements extracted",
+      "label": "requirements extracted",
+      "span_id": "957000de58a1c68a",
+      "parent_id": "bd4e1cf62d70beda",
+      "start": "2026-12-04T22:00:55.001090+00:00",
+      "duration_ms": 0.0,
+      "attributes": {
+        "logfire.span_type": "log",
+        "logfire.level_num": 9,
+        "logfire.msg_template": "requirements extracted",
+        "logfire.msg": "requirements extracted",
+        "code.filepath": "app\\multiagent\\agents.py",
+        "code.function": "requirements_extractor",
+        "code.lineno": 148,
+        "requirements": 2,
+        "components": "[\"Antenna telemetry ingestion\",\"Customs mainframe integration\"]",
+        "logfire.json_schema": "{\"type\":\"object\",\"properties\":{\"requirements\":{},\"components\":{\"type\":\"array\"}}}"
+      }
+    },
+    {
+      "name": "supervisor.route",
+      "label": "supervisor.route",
+      "span_id": "95e7ac5ff578a71a",
+      "parent_id": "8fc10c1602c6564c",
+      "start": "2026-12-04T22:00:55.002301+00:00",
+      "duration_ms": 0.102,
+      "attributes": {
+        "code.filepath": "app\\multiagent\\supervisor.py",
+        "code.function": "supervisor",
+        "code.lineno": 160,
+        "routing_step": 2,
+        "logfire.msg_template": "supervisor.route",
+        "logfire.msg": "supervisor.route",
+        "logfire.span_type": "span",
+        "next_agent": "budget_searcher",
+        "reason": "budgets have not been searched yet",
+        "decided_by": "rule",
+        "logfire.json_schema": "{\"type\":\"object\",\"properties\":{\"routing_step\":{},\"next_agent\":{},\"reason\":{},\"decided_by\":{}}}"
+      }
+    },
+    {
+      "name": "agent: budget_searcher",
+      "label": "agent: budget_searcher",
+      "span_id": "6992c1d4aea9288c",
+      "parent_id": "8fc10c1602c6564c",
+      "start": "2026-12-04T22:00:55.005466+00:00",
+      "duration_ms": 0.251,
+      "attributes": {
+        "code.filepath": "app\\multiagent\\agents.py",
+        "code.function": "budget_searcher",
+        "code.lineno": 159,
+        "logfire.msg_template": "agent: budget_searcher",
+        "logfire.msg": "agent: budget_searcher",
+        "logfire.span_type": "span"
+      }
+    },
+    {
+      "name": "supervisor.route",
+      "label": "supervisor.route",
+      "span_id": "591853ef84d95496",
+      "parent_id": "8fc10c1602c6564c",
+      "start": "2026-12-04T22:00:55.006425+00:00",
+      "duration_ms": 0.312,
+      "attributes": {
+        "code.filepath": "app\\multiagent\\supervisor.py",
+        "code.function": "supervisor",
+        "code.lineno": 160,
+        "routing_step": 3,
+        "logfire.msg_template": "supervisor.route",
+        "logfire.msg": "supervisor.route",
+        "logfire.span_type": "span",
+        "next_agent": "finalize",
+        "reason": "a specialist failed; closing the run",
+        "decided_by": "rule",
+        "logfire.json_schema": "{\"type\":\"object\",\"properties\":{\"routing_step\":{},\"next_agent\":{},\"reason\":{},\"decided_by\":{}}}"
+      }
+    },
+    {
+      "name": "review: finalize",
+      "label": "review: finalize",
+      "span_id": "883a394c3d8b6d4e",
+      "parent_id": "8fc10c1602c6564c",
+      "start": "2026-12-04T22:00:55.017929+00:00",
+      "duration_ms": 0.152,
+      "attributes": {
+        "code.filepath": "app\\multiagent\\review.py",
+        "code.function": "finalize",
+        "code.lineno": 152,
+        "logfire.msg_template": "review: finalize",
+        "logfire.msg": "review: finalize",
+        "logfire.span_type": "span",
+        "status": "failed",
+        "logfire.json_schema": "{\"type\":\"object\",\"properties\":{\"status\":{}}}"
+      }
+    },
+    {
+      "name": "GET /api/v1/estimate/multiagent/{estimation_id}",
+      "label": "GET /api/v1/estimate/multiagent/3061af7df5f543d087f589c6da19130e",
+      "span_id": "4a4a49fbbb32aea9",
+      "parent_id": null,
+      "start": "2026-12-04T22:00:55.022585+00:00",
+      "duration_ms": 2.122,
+      "attributes": {
+        "logfire.span_type": "span",
+        "logfire.msg": "GET /api/v1/estimate/multiagent/3061af7df5f543d087f589c6da19130e",
+        "http.scheme": "http",
+        "http.host": "ai-service:None",
+        "http.flavor": "1.1",
+        "http.target": "/api/v1/estimate/multiagent/3061af7df5f543d087f589c6da19130e",
+        "http.url": "http://ai-service/api/v1/estimate/multiagent/3061af7df5f543d087f589c6da19130e",
+        "http.method": "GET",
+        "http.server_name": "ai-service",
+        "http.user_agent": "python-httpx/0.28.1",
+        "net.peer.ip": "127.0.0.1",
+        "net.peer.port": 123,
+        "http.route": "/api/v1/estimate/multiagent/{estimation_id}",
+        "fastapi.route.name": "get_multiagent_estimate",
+        "fastapi.route.operation_id": "null",
+        "fastapi.arguments.start_timestamp": "2026-12-04T22:00:55.023309Z",
+        "fastapi.arguments.end_timestamp": "2026-12-04T22:00:55.023939Z",
+        "fastapi.arguments.values": "{\"estimation_id\":\"3061af7df5f543d087f589c6da19130e\"}",
+        "fastapi.arguments.errors": "[]",
+        "logfire.json_schema": "{\"type\":\"object\",\"properties\":{\"fastapi.route.name\":{},\"fastapi.route.operation_id\":{\"type\":\"null\"},\"fastapi.arguments.values\":{\"type\":\"object\"},\"fastapi.arguments.errors\":{\"type\":\"array\"}}}",
+        "fastapi.endpoint_function.start_timestamp": "2026-12-04T22:00:55.024085Z",
+        "fastapi.endpoint_function.end_timestamp": "2026-12-04T22:00:55.024386Z",
+        "http.status_code": 200
+      }
+    }
+  ]
+}
