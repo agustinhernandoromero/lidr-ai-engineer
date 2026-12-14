@@ -1,0 +1,17 @@
+# Override de DESARROLLO (sesión 15). Uso:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up
+#
+# Devuelve los dos puertos que el compose publicaba antes de la sesión 15: el 8000
+# (Swagger, Streamlit en local) y el 5432 (uvicorn y pytest con RUN_DB_TESTS=1 en
+# local). No es la referencia de producción: publica justo lo que allí sería un
+# agujero (el servicio IA y la base, accesibles desde el host).
+
+services:
+  ai-service:
+    ports:
+      - "8000:8000"
+
+  postgres:
+    ports:
+      - "5432:5432"

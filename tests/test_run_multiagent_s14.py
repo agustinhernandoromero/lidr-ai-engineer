@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+from app.config import get_settings
 from app.graph.trace import SpanCollector
 from app.main import app
 from app.observability import configure_tracing
@@ -48,3 +49,16 @@ async def test_violate_ends_the_run_failed_with_the_denied_search_in_the_audit()
     ]
     assert first["usage"]["cost_usd"] == 0
     assert app.dependency_overrides == {}  # the doubles do not outlive the run
+
+
+@pytest.mark.asyncio
+async def test_the_script_gets_through_the_service_token_guard(monkeypatch):
+    # Session 15: inside the container AI_SERVICE_TOKEN is set, and the in-process
+    # client goes through the same middleware as any HTTP caller.
+    monkeypatch.setattr(get_settings(), "AI_SERVICE_TOKEN", "s15-script-token")
+    try:
+        first, _, stored, _ = await script.run(TRANSCRIPT, violate_args(), SpanCollector())
+    finally:
+        configure_tracing(app)
+
+    assert first["status"] == stored["status"] == "failed"  # the guard denial, not a 401

@@ -2,9 +2,9 @@
 
 Uso (con la API levantada):
     uv run python scripts/ingest_budgets.py
-    docker compose run --rm api python scripts/ingest_budgets.py
+    docker compose run --rm ai-service python scripts/ingest_budgets.py
 
-La URL del servicio sale de AI_SERVICE_URL (compose la fija a http://api:8000).
+La URL del servicio sale de AI_SERVICE_URL (compose la fija a http://ai-service:8000).
 Envía un presupuesto por petición. Los ya ingestados devuelven 409 y se
 cuentan como omitidos, así que el script se puede relanzar sin duplicar nada.
 """
@@ -16,6 +16,10 @@ import sys
 from pathlib import Path
 
 import requests
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from app.service_token import service_headers  # noqa: E402
 
 BUDGETS_DIR = Path("data/budgets")
 DOCUMENT_TYPE = "historical_budget"
@@ -42,7 +46,9 @@ def main() -> int:
             "document_type": DOCUMENT_TYPE,
             "content": json.loads(path.read_text(encoding="utf-8")),
         }
-        response = requests.post(f"{args.base_url}/embeddings/ingest", json=payload, timeout=120)
+        response = requests.post(
+            f"{args.base_url}/embeddings/ingest", json=payload, headers=service_headers(), timeout=120
+        )
         body = response.json()
         if response.status_code == 200:
             created += 1

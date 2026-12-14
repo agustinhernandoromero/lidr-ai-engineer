@@ -28,6 +28,7 @@ import tiktoken
 from app.db.repository import DocumentRepository
 from app.db.session import dispose_engine, get_sessionmaker
 from app.embedding_pipeline.router import get_cached_embedder
+from app.service_token import service_headers
 
 SEARCH_MAX_CHARS = 2000  # SearchRequest.query max_length
 TOP_K = 5
@@ -75,7 +76,9 @@ async def main() -> None:
 
     # 2a. /search con la transcripción completa.
     print("\n## Step 2a — POST /search with the full transcript")
-    response = requests.post(f"{args.base_url}/search", json={"query": text, "k": TOP_K}, timeout=60)
+    response = requests.post(
+        f"{args.base_url}/search", json={"query": text, "k": TOP_K}, headers=service_headers(), timeout=60
+    )
     print(f"HTTP {response.status_code}")
     body = response.json()
     if response.status_code == 422:
@@ -109,7 +112,10 @@ async def main() -> None:
     # 2c. /search con lo que el endpoint admite hoy.
     print(f"\n## Step 2c — POST /search with the transcript cut to {SEARCH_MAX_CHARS} chars")
     response = requests.post(
-        f"{args.base_url}/search", json={"query": text[:SEARCH_MAX_CHARS], "k": TOP_K}, timeout=60
+        f"{args.base_url}/search",
+        json={"query": text[:SEARCH_MAX_CHARS], "k": TOP_K},
+        headers=service_headers(),
+        timeout=60,
     )
     print(f"HTTP {response.status_code}")
     body = response.json()

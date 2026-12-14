@@ -88,6 +88,10 @@ class Settings(BaseSettings):
     HITL_CONFIDENCE_THRESHOLD: float = 0.6  # minimum share of components with a comparable reference
     HITL_BAND_TOLERANCE: float = 0.5  # out of range beyond [min x 0.5, max x 1.5] of past project totals
 
+    # Session 15: shared secret between the interface and the AI service, sent in
+    # X-Service-Token. Unset or empty turns the check off (tests, local uvicorn).
+    AI_SERVICE_TOKEN: Optional[str] = None
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

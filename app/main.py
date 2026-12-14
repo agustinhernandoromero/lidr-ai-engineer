@@ -22,6 +22,7 @@ from app.routers.estimations import router as estimations_router
 from app.routers.graph import router as graph_router
 from app.routers.multiagent import router as multiagent_router
 from app.routers.sessions import router as sessions_router
+from app.service_token import service_token_middleware
 
 settings = get_settings()
 configure_logging(settings.APP_ENV)
@@ -61,6 +62,11 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Starlette runs middleware in reverse order of registration. Registered between
+# CORS and log_requests, the chain is log_requests -> service token -> CORS ->
+# routers: every 401 is still logged with its request_id.
+app.middleware("http")(service_token_middleware)
 
 
 @app.middleware("http")

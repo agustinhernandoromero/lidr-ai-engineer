@@ -15,5 +15,7 @@ evals/
 data/*
 !data/budgets_sample.json
 !data/budgets/
+# Transcripciones de ejemplo que la interfaz precarga y corpus del curso (52 KB).
+!data/course/
 uvicorn_*
 *.log
