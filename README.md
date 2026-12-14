@@ -3,12 +3,34 @@
 Servicio FastAPI que convierte una descripción de proyecto en una estimación técnica,
 con prompts versionados en Jinja2 y un contrato tipado con el cliente.
 
-> **Esta rama es la entrega del ejercicio previo a la sesión 14**: la estimación repartida entre
-> cuatro agentes especialistas con mínimo privilegio, un supervisor que decide quién actúa en cada
-> paso, una pausa para revisión humana con `interrupt()` sobre el checkpointer de Postgres de la
-> sesión 13, y una guardia que comprueba y audita cada acción de los agentes.
-> Lo nuevo está justo debajo; el grafo de la sesión 13, la instalación, la ejecución, los tests
-> y lo construido en sesiones anteriores, a continuación.
+> **Esta rama es la entrega del ejercicio previo a la sesión 15**: el sistema entero en Docker
+> Compose, con la interfaz como único punto de entrada, el servicio IA fuera del alcance del host
+> y un token de servicio entre ambos. Lo nuevo está justo debajo; el sistema multi-agente de la
+> sesión 14, la instalación, la ejecución, los tests y lo construido en sesiones anteriores, a
+> continuación.
+
+## Sesión 15: dockerización y frontera de seguridad
+
+```bash
+cp .env.example .env      # claves del LLM y AI_SERVICE_TOKEN
+docker compose up -d --build
+```
+
+Interfaz en <http://localhost:3000>. Arranque, las 5 comprobaciones y limitaciones en
+[`docs/deployment-local.md`](docs/deployment-local.md); traza real de las comprobaciones en
+[`reports/s15_compose_run.txt`](reports/s15_compose_run.txt).
+
+| Pieza | Qué hace |
+|---|---|
+| `docker-compose.yml` | `web` (Streamlit), `ai-service`, `postgres` (pgvector) y `redis`. Solo `web` publica puerto (3000); `depends_on` espera a que cada dependencia esté sana |
+| `docker-compose.dev.yml` | Override local: vuelve a publicar el 8000 y el 5432 para Swagger, uvicorn y pytest desde el host |
+| `app/service_token.py` | Middleware `X-Service-Token` para toda la app salvo `/health` y `/docs`; `compare_digest`; apagado si `AI_SERVICE_TOKEN` está vacío |
+| `docker-entrypoint.sh` | Aplica `alembic upgrade head` antes de arrancar y hace `exec` del comando (PID 1, `docker stop` limpio) |
+| `Dockerfile` | La misma imagen sirve el servicio IA y la interfaz; esta no recibe las claves del LLM |
+
+Streamlit hace de backend de negocio: este proyecto no tiene capa Rails. La pestaña "Chat libre
+(sesión 03)" llamaba a Anthropic directamente desde la interfaz, así que en Docker queda
+desactivada: la clave del LLM vive solo en el servicio IA.
 
 ## Sesión 14: sistema multi-agente con supervisor y revisión humana
 
@@ -132,7 +154,7 @@ deniega la segunda antes de llegar a la herramienta y la ejecución termina en `
 motivo. Traza en
 [`reports/s14_multiagent_trace_sample_transcript_edge_case_violate.txt`](reports/s14_multiagent_trace_sample_transcript_edge_case_violate.txt).
 
-**Cómo ejecutarlo.** Con Postgres de `docker compose` y el corpus del curso cargado (en Windows,
+**Cómo ejecutarlo.** Con Postgres publicado en el 5432 (`docker-compose.dev.yml`, ver [Con Docker](#con-docker)) y el corpus del curso cargado (en Windows,
 psycopg necesita el bucle Selector):
 
 ```bash
@@ -265,7 +287,7 @@ proceso. Instrumenta FastAPI, asyncpg (búsqueda), psycopg (checkpointer), httpx
 Gemini) y Anthropic. El span `graph run {thread_id}` lleva `status` y `llm_cost_usd`, y debajo hay
 un span por nodo.
 
-Con Postgres de `docker compose` y el corpus del curso cargado:
+Con Postgres publicado en el 5432 (`docker-compose.dev.yml`, ver [Con Docker](#con-docker)) y el corpus del curso cargado:
 
 ```bash
 DATABASE_URL=postgresql+asyncpg://estimator:estimator@localhost:5432/estimator_s10 \
@@ -348,7 +370,7 @@ reenvía sin tocar. El bucle termina cuando el modelo responde sin pedir herrami
 cuando rechaza o corta la respuesta, o al llegar a `AGENT_MAX_STEPS` llamadas. La traza guarda en
 cada paso el razonamiento, cada acción con sus argumentos y la observación.
 
-Con Postgres de `docker compose` y el corpus del curso cargado:
+Con Postgres publicado en el 5432 (`docker-compose.dev.yml`, ver [Con Docker](#con-docker)) y el corpus del curso cargado:
 
 ```bash
 python scripts/run_agent_s12.py data/course/session-12/sample_transcript_complex.txt   # traza en reports/
@@ -407,7 +429,7 @@ se reintenta enseñando al modelo qué ids o qué evidencias fallan; si sigue fa
 intento, esa línea queda rechazada y no cuenta en el total. RAGAS puntúa el resultado sobre el
 golden set del curso, que ahora incluye `ground_truth`.
 
-Con Postgres de `docker compose` y el corpus del curso cargado:
+Con Postgres publicado en el 5432 (`docker-compose.dev.yml`, ver [Con Docker](#con-docker)) y el corpus del curso cargado:
 
 ```bash
 python scripts/estimate_grounded.py --query-id q01   # una estimación real y su informe de citas
@@ -496,7 +518,7 @@ partir de lo observado y propone cómo evolucionar hasta una estimación generad
 presupuestos recuperados.
 
 ```bash
-docker compose up -d                                                    # api + postgres + redis
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d   # con el 8000 publicado
 uv run python scripts/ingest_budgets.py                                 # seed (409 si ya está)
 uv run python scripts/trace_s09.py examples/transcripts/02_ambiguous.txt
 ```
@@ -530,10 +552,9 @@ POST /search             →  embedder (query)  →  ORDER BY embedding <=> :que
 ```
 
 ```bash
-docker compose up -d --build                                  # api + redis + postgres
-docker compose run --rm api alembic upgrade head              # extensión vector + tablas + índices
-docker compose run --rm api python scripts/ingest_budgets.py  # 15 presupuestos → 58 chunks
-docker compose run --rm api python query_examples.py          # 5 queries (salida: output_examples.txt)
+docker compose up -d --build                                         # migraciones al arrancar (S15)
+docker compose run --rm ai-service python scripts/ingest_budgets.py  # 15 presupuestos → 58 chunks
+docker compose run --rm ai-service python query_examples.py          # 5 queries (salida: output_examples.txt)
 ```
 
 | Pieza | Qué hace |
@@ -851,14 +872,16 @@ Servicio en `http://localhost:8000/docs`, cliente en `http://localhost:8501`.
 ### Con Docker
 
 ```bash
-docker compose up --build        # servicio IA + Redis + Postgres
-uv run streamlit run streamlit_app.py   # el cliente corre fuera, contra :8000
+docker compose up -d --build     # interfaz en :3000; servicio IA, Postgres y Redis sin puertos
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d   # + 8000 y 5432 en el host
 ```
 
 `Dockerfile` en dos etapas con uv (dependencias exactas de `uv.lock`, sin root y con
-healthcheck en `/health`). El compose lee tu `.env`, apunta `REDIS_URL` y `DATABASE_URL` a
-sus contenedores y pone `APP_ENV=production` (logs en JSON). El `.env` no entra en la imagen.
-Los datos de Postgres viven en el volumen `postgres_data` (`docker compose down -v` los borra).
+healthcheck en `/health`); la misma imagen sirve el servicio IA y la interfaz. El servicio IA lee
+tu `.env`, apunta `REDIS_URL` y `DATABASE_URL` a sus contenedores y pone `APP_ENV=production`
+(logs en JSON); la interfaz solo recibe `API_BASE_URL` y `AI_SERVICE_TOKEN`. El `.env` no entra en
+la imagen. Los datos de Postgres viven en el volumen `postgres_data` (`docker compose down -v`
+los borra). Detalle en [`docs/deployment-local.md`](docs/deployment-local.md).
 
 ## Tests
 
@@ -915,7 +938,7 @@ Contra Postgres + pgvector reales (embedder falso, $0). Crea y migra una base de
 datos aparte, `estimator_test`; no toca el corpus de desarrollo:
 
 ```bash
-docker compose up -d postgres
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d postgres   # 5432 publicado
 RUN_DB_TESTS=1 uv run pytest -m db -v
 ```
 

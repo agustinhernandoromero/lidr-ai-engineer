@@ -50,6 +50,7 @@ from app.graph.trace import SpanCollector, dumps, spans_to_json  # noqa: E402
 from app.main import app  # noqa: E402
 from app.multiagent.trace import AUDIT_EVENTS, render_multiagent_trace  # noqa: E402
 from app.observability import configure_tracing  # noqa: E402
+from app.service_token import service_headers  # noqa: E402
 
 REPORTS_DIR = ROOT / "reports"
 BASE = "/api/v1/estimate/multiagent"
@@ -130,7 +131,9 @@ async def run(transcript: str, args: argparse.Namespace, collector: SpanCollecto
     transport = httpx.ASGITransport(app=app)
     try:
         with capture_logs() as logs:
-            async with httpx.AsyncClient(transport=transport, base_url="http://ai-service", timeout=TIMEOUT_S) as client:
+            async with httpx.AsyncClient(
+                transport=transport, base_url="http://ai-service", timeout=TIMEOUT_S, headers=service_headers()
+            ) as client:
                 response = await client.post(BASE, json={"transcript": transcript})
                 if response.status_code != 200:
                     raise SystemExit(f"POST {BASE} -> {response.status_code}: {response.text}")

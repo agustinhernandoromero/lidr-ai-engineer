@@ -227,7 +227,9 @@ def _parse(argv) -> argparse.Namespace:
 
 def _client(args):
     if args.http:
-        return httpx.AsyncClient(base_url=args.http, timeout=300), None
+        from app.service_token import service_headers
+
+        return httpx.AsyncClient(base_url=args.http, timeout=300, headers=service_headers()), None
     from app.dependencies import get_llm_wrapper, get_session_cache, get_session_store
     from app.main import app
     from app.services.sessions import SessionStore
@@ -245,7 +247,11 @@ def _client(args):
                                  threshold=0.92, log_only=False, ttl=600)
         app.dependency_overrides[get_llm_wrapper] = lambda: llm
         app.dependency_overrides[get_session_cache] = lambda: cache
-    client = httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test", timeout=300)
+    from app.service_token import service_headers
+
+    client = httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=app), base_url="http://test", timeout=300, headers=service_headers()
+    )
     return client, app
 
 

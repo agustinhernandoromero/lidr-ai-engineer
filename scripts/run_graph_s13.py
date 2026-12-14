@@ -33,6 +33,7 @@ from app.graph.checkpointer import graph_runtime  # noqa: E402
 from app.graph.trace import SpanCollector, dumps, render_trace, spans_to_json  # noqa: E402
 from app.main import app  # noqa: E402
 from app.observability import configure_tracing  # noqa: E402
+from app.service_token import service_headers  # noqa: E402
 
 REPORTS_DIR = ROOT / "reports"
 TIMEOUT_S = 600
@@ -42,7 +43,9 @@ async def run(transcript: str, collector: SpanCollector) -> tuple[dict, dict]:
     configure_tracing(app, [collector.processor])
     transport = httpx.ASGITransport(app=app)
     try:
-        async with httpx.AsyncClient(transport=transport, base_url="http://ai-service", timeout=TIMEOUT_S) as client:
+        async with httpx.AsyncClient(
+            transport=transport, base_url="http://ai-service", timeout=TIMEOUT_S, headers=service_headers()
+        ) as client:
             response = await client.post("/api/v1/estimate/graph", json={"transcript": transcript})
             if response.status_code != 200:
                 raise SystemExit(f"POST /api/v1/estimate/graph -> {response.status_code}: {response.text}")

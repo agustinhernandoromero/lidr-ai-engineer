@@ -1,0 +1,86 @@
+===============================================================================
+ Sesion 15 - las 5 comprobaciones sobre el stack real
+ docker compose up -d con docker-compose.yml (sin el override de desarrollo)
+===============================================================================
+
+--- COMPROBACION 1 - Servicios arriba y sanos
+$ docker compose ps
+SERVICE      STATUS                    PORTS
+ai-service   Up 18 seconds (healthy)   8000/tcp
+postgres     Up 4 minutes (healthy)    5432/tcp
+redis        Up 4 minutes (healthy)    6379/tcp
+web          Up 12 seconds (healthy)   0.0.0.0:3000->8501/tcp, [::]:3000->8501/tcp
+
+Solo web publica un puerto en el host (0.0.0.0:3000->8501). ai-service muestra 8000/tcp:
+es el puerto interno del contenedor, sin publicar.
+
+--- COMPROBACION 2 - La interfaz responde desde el host
+$ curl -sI http://localhost:3000 | head -1
+HTTP/1.1 200 OK
+
+--- COMPROBACION 3 - El servicio IA NO es accesible desde el host
+$ curl -sS --max-time 3 http://localhost:8000/health
+curl: (7) Failed to connect to localhost:8000 after 1 ms: Could not connect to server
+   ^ Ese fallo es el resultado correcto.
+
+$ docker compose exec web python -c "...requests.get(http://ai-service:8000/health)..."
+200 {'status': 'ok', 'app_name': 'CAG Software Estimator API', 'environment': 'production', 'provider': 'anthropic'}
+
+Token de servicio definido en los dos contenedores (se imprime solo si existe, nunca el valor):
+   ai-service AI_SERVICE_TOKEN definido
+   web        AI_SERVICE_TOKEN definido
+
+Misma red, POST /api/v1/estimate con cuerpo vacio:
+   sin token        -> HTTP 401
+   token incorrecto -> HTTP 401
+   con token        -> HTTP 422
+   (422 = el cuerpo vacio no es valido, pero ya paso la autenticacion)
+
+--- COMPROBACION 4 - Estimacion de punta a punta dentro de los contenedores
+Desde el navegador: http://localhost:3000, pestana 'Grafo LangGraph (sesion 13)',
+transcripcion data/course/session-12/sample_transcript_complex.txt (4 componentes).
+
+Recorrido: navegador -> web (Streamlit) -> ai-service (con X-Service-Token)
+           -> postgres/pgvector (busqueda hibrida por componente) -> LLM -> respuesta
+
+Logs de ai-service para la peticion (request_id 681e9162):
+   http_request       POST /api/v1/estimate/graph -> 200 en 11.8 s
+   hybrid_search      4 busquedas en pgvector (vector + lexica, fusion RRF)
+   agent_search_budgets  5 presupuestos para: Python backend for logistics operations managing orders, route assignm...
+   agent_search_budgets  5 presupuestos para: SAP ERP integration synchronizing invoicing, customers and item master...
+   agent_search_budgets  5 presupuestos para: Android and iOS mobile app for delivery drivers with daily route sheet...
+   agent_search_budgets  5 presupuestos para: React analytics dashboard with logistics KPIs, trends, filters by zone...
+   graph_finished     status=needs_review  llm_calls=2  tokens=2975+855  cost_usd=0.0145
+   estimation_id      1c3a065bf77f487f8137359283280950
+
+Resultado en la interfaz: 425,5 h, 21.275 EUR, 3 de 4 componentes con historico, coste del
+modelo 0,0145 $. Estado needs_review: "no comparable historical budget for: Driver Mobile App".
+Es el comportamiento del grafo de la sesion 13 (un componente sin precedente pide revision
+humana), no un fallo del despliegue.
+
+--- COMPROBACION 5 - Persistencia: down && up sin pasos manuales
+ANTES del reinicio:
+   documents = 17
+   chunks = 60
+   langgraph.checkpoints = 135
+
+$ docker compose down && docker compose up -d
+ Network estimador-cag_default Removed 
+ai-service	Up 11 seconds (healthy)
+postgres	Up 18 seconds (healthy)
+redis	Up 17 seconds (healthy)
+web	Up 6 seconds (healthy)
+
+DESPUES del reinicio:
+   documents = 17
+   chunks = 60
+   langgraph.checkpoints = 135
+
+La ejecucion de la comprobacion 4, leida de Postgres despues del reinicio (desde web, con token):
+   GET /api/v1/estimate/graph/1c3a065b... -> HTTP 200, status=needs_review, componentes=4
+
+Postgres escribe en el volumen con nombre postgres_data, que 'down' no borra.
+'docker compose down -v' si lo borraria, y con el el corpus vectorial.
+
+ RESULTADO: las 5 comprobaciones pasan.
+===============================================================================

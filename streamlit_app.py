@@ -33,6 +33,7 @@ from app.graph.view import component_rows, es_number, graph_dot
 from app.multiagent import view as multiagent_view
 from app.prompts.loader import available_versions
 from app.schemas import DetailLevel, OutputFormat, ProjectType
+from app.service_token import service_headers
 from app.services.llm_service import build_cag_system_prompt
 
 MAX_TOKENS = 4000
@@ -66,12 +67,13 @@ st.set_page_config(page_title="Estimador de Software", page_icon="🧮", layout=
 
 settings = get_settings()
 
-if not settings.ANTHROPIC_API_KEY:
-    st.error(
-        "No hay ninguna API key configurada. Define ANTHROPIC_API_KEY "
-        "en tu archivo .env (no la escribas en el código)."
-    )
-    st.stop()
+# Every call to the AI service carries X-Service-Token when one is configured (S15).
+ai_service = requests.Session()
+ai_service.headers.update(service_headers())
+
+# No global stop without ANTHROPIC_API_KEY (S15): in Docker the interface is the
+# public container and does not hold the LLM key. Only the free chat tab calls the
+# model directly, and it shows its own notice.
 
 if "messages" not in st.session_state:
     st.session_state.messages = []
@@ -100,7 +102,7 @@ if "multiagent_result" not in st.session_state:
 def create_session(base_url: str) -> str | None:
     """POST /sessions. ``None`` si el servicio no responde."""
     try:
-        response = requests.post(f"{base_url}/sessions", timeout=10)
+        response = ai_service.post(f"{base_url}/sessions", timeout=10)
         response.raise_for_status()
         return response.json()["session_id"]
     except requests.exceptions.RequestException:
@@ -118,7 +120,7 @@ def fetch_session_state(base_url: str, session_id: str, retry: bool = True) -> d
     crea una nueva, avisa y devuelve su estado. ``None`` si no hay servicio.
     """
     try:
-        response = requests.get(f"{base_url}/sessions/{session_id}", timeout=10)
+        response = ai_service.get(f"{base_url}/sessions/{session_id}", timeout=10)
     except requests.exceptions.RequestException:
         return None
     if response.status_code == 404 and retry:
@@ -305,7 +307,7 @@ with tab_form:
 
             started = time.time()
             try:
-                response = requests.post(
+                response = ai_service.post(
                     f"{api_base_url.rstrip('/')}/estimate",
                     json=payload,
                     params={"prompt_version": prompt_version},
@@ -478,7 +480,7 @@ with tab_conv:
                     else "Estimando (2 llamadas: estimación + extracción de memoria)…"
                 )
                 with st.spinner(spinner):
-                    response = requests.post(
+                    response = ai_service.post(
                         f"{conv_base_url}/sessions/{sid}/{endpoint}",
                         data={
                             "transcript": conv_transcript.strip(),
@@ -605,7 +607,7 @@ def delivered_run_id() -> str:
 
 def call_graph_api(method: str, url: str, **kwargs) -> dict | None:
     try:
-        response = requests.request(method, url, timeout=GRAPH_TIMEOUT, **kwargs)
+        response = ai_service.request(method, url, timeout=GRAPH_TIMEOUT, **kwargs)
         response.raise_for_status()
         return response.json()
     except requests.exceptions.ConnectionError:
@@ -782,7 +784,7 @@ def delivered_multiagent_id() -> str:
 def call_multiagent_api(method: str, url: str, *, conflict: str, **kwargs) -> dict | None:
     """Como call_graph_api, pero un 409 se explica con `conflict` en lugar de como un error."""
     try:
-        response = requests.request(method, url, timeout=GRAPH_TIMEOUT, **kwargs)
+        response = ai_service.request(method, url, timeout=GRAPH_TIMEOUT, **kwargs)
         if response.status_code == 409:
             st.info(conflict, icon=":material/info:")
             return None

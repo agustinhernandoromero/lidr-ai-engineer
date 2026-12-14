@@ -65,7 +65,9 @@ uvicorn_*.log
 uvicorn_pid.txt
 
 # Notas y capturas de trabajo personales — no van al repo del curso.
-docs/
+# Excepción: deployment-local.md es un entregable de la sesión 15.
+docs/*
+!docs/deployment-local.md
 # Capturas y registros del MCP de Playwright.
 .playwright-mcp/
 

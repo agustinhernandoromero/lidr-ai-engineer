@@ -1,23 +1,68 @@
-# Servicio IA + Redis (caché del /estimate y caché del turno 1 de las sesiones)
-# + Postgres con pgvector (presupuestos históricos troceados y sus embeddings).
-# Uso: cp .env.example .env  (con tus claves)  y  docker compose up --build
-# Swagger en http://localhost:8000/docs. Streamlit corre fuera, contra este puerto.
+# Sistema completo (sesión 15): interfaz Streamlit + servicio IA + Postgres con
+# pgvector (relacional y vectorial en el mismo motor) + Redis (cachés CAG).
+#
+#   cp .env.example .env     # claves del LLM y AI_SERVICE_TOKEN
+#   docker compose up --build
+#
+# Frontera de seguridad: `web` es el ÚNICO servicio con `ports:` (localhost:3000).
+# El servicio IA, Postgres y Redis no publican nada al host: solo se alcanzan por
+# nombre de servicio dentro de la red de compose, y el servicio IA exige además
+# X-Service-Token en todo salvo /health y /docs. Para depurar contra el 8000 o
+# conectar uvicorn/pytest locales a Postgres, usa el override de desarrollo:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up
+#
+# Detalle y las 5 comprobaciones: docs/deployment-local.md.
 
 name: estimador-cag
 
 services:
-  api:
+  # Interfaz (Streamlit): hace de backend de negocio, único punto de entrada.
+  # Misma imagen que el servicio IA con otro command. No recibe el .env: las
+  # claves del LLM viven solo en el servicio IA.
+  web:
     build: .
-    image: estimador-cag-api
+    image: estimador-cag
+    command:
+      - streamlit
+      - run
+      - streamlit_app.py
+      - --server.address=0.0.0.0
+      - --server.port=8501
+      - --server.headless=true
+      - --browser.gatherUsageStats=false
     ports:
-      - "8000:8000"
+      - "3000:8501"
+    environment:
+      # Por nombre de servicio, no localhost: dentro de un contenedor localhost es él mismo.
+      API_BASE_URL: http://ai-service:8000/api/v1
+      AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:-}
+      RUN_MIGRATIONS: "false"
+      APP_ENV: production
+    # El HEALTHCHECK de la imagen mira el 8000 del servicio IA; aquí se mira Streamlit.
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8501/_stcore/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    depends_on:
+      ai-service:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Servicio IA (FastAPI): SIN `ports:` a propósito. No lo añadas aquí: que el 8000
+  # no esté publicado es la comprobación 3 de docs/deployment-local.md.
+  ai-service:
+    build: .
+    image: estimador-cag
     env_file: .env
     environment:
       # Dentro de la red de compose Redis se llama "redis", no localhost.
       REDIS_URL: redis://redis:6379/0
-      DATABASE_URL: postgresql+asyncpg://estimator:estimator@postgres:5432/estimator
-      # Para los scripts que llaman a la API (docker compose run --rm api python ...).
-      AI_SERVICE_URL: http://api:8000
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-estimator}:${POSTGRES_PASSWORD:-estimator}@postgres:5432/${POSTGRES_DB:-estimator_s10}
+      # Para los scripts que llaman a la API (docker compose run --rm ai-service python ...).
+      AI_SERVICE_URL: http://ai-service:8000
       # Logs en JSON aunque el .env local diga development.
       APP_ENV: production
     depends_on:
@@ -31,16 +76,17 @@ services:
     # Postgres 16 con la extensión vector precompilada (se activa con CREATE EXTENSION).
     image: pgvector/pgvector:pg16
     environment:
-      # Credenciales de desarrollo local, no secretos.
-      POSTGRES_DB: estimator
-      POSTGRES_USER: estimator
-      POSTGRES_PASSWORD: estimator
-    ports:
-      - "5432:5432"
+      # Solo se aplican al crear el volumen. Por defecto, la base del corpus del
+      # curso (estimator_s10) con las credenciales de desarrollo de siempre.
+      POSTGRES_DB: ${POSTGRES_DB:-estimator_s10}
+      POSTGRES_USER: ${POSTGRES_USER:-estimator}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-estimator}
     volumes:
+      # No renombrar: un volumen con otro nombre nace vacío y habría que volver a
+      # pagar los embeddings del corpus.
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U estimator -d estimator"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-estimator} -d ${POSTGRES_DB:-estimator_s10}"]
       interval: 5s
       timeout: 5s
       retries: 10
