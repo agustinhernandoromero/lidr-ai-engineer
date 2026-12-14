@@ -26,3 +26,4 @@ Cada entrega se revisa desde el enlace de su propia rama.
 | 12 | Introducción a agentes de IA | [session-12/pre-work](https://github.com/agustinhernandoromero/lidr-ai-engineer/tree/session-12/pre-work) | Entregada |
 | 13 | Orquestación de agentes | [session-13/pre-work](https://github.com/agustinhernandoromero/lidr-ai-engineer/tree/session-13/pre-work) | Entregada |
 | 14 | Sistemas multi-agente y patrones avanzados | [session-14/pre-work](https://github.com/agustinhernandoromero/lidr-ai-engineer/tree/session-14/pre-work) | Entregada |
+| 15 | Puesta en producción de proyectos, arquitectura e infraestructura | [session-15/pre-work](https://github.com/agustinhernandoromero/lidr-ai-engineer/tree/session-15/pre-work) | Entregada |
